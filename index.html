@@ -1,0 +1,1085 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Онлайн только ночью · Обводный канал</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101922;color:#eee;font:14px system-ui;overflow:hidden}#city,#air,iframe,#veil{position:absolute;inset:0;width:100%;height:100%;border:0}#air,#veil{pointer-events:none}#veil{background:linear-gradient(#07121faa,transparent 23%,transparent 73%,#060f1ddd),radial-gradient(ellipse at center,transparent 45%,#06131e78)}
+header,footer,aside,nav{position:absolute;left:4vw}header{top:5vh;pointer-events:none}small{letter-spacing:3px;font-size:10px;color:#edbc83;font-weight:600}h1{font:normal clamp(27px,4vw,48px) Georgia;margin:9px 0}p{color:#c3d1db;margin:6px 0}button,.tag,aside{color:#e0e9ef;border:1px solid #ffffff25;background:#0e1a25ed;border-radius:10px;padding:12px 15px;font:inherit;cursor:pointer}button:hover,button.on{color:#ffd096;border-color:#ffc78299}.gold{background:#e8bc89;color:#15212c;font-weight:600}.gold:hover{background:#ffdaa9;color:#111}nav{bottom:42px;display:flex;gap:7px;flex-wrap:wrap;right:60px}footer{bottom:9px;font-size:11px;color:#99adbd}a{color:inherit}aside{left:auto;right:16px;top:44%;transform:translateY(-42%);padding:3px}aside button{display:block;width:40px;padding:9px 0;font-size:18px;border:0}#info{position:absolute;bottom:110px;left:4vw;max-width:76vw;font-size:13px}#panel{position:absolute;inset:0;background:#101922}iframe{top:50px;height:calc(100% - 50px)}#back{margin:4px 10px}#msg{font-size:12px;color:#bbcbd6}#pin{border-radius:100%;background:#ffc684;width:13px;height:13px;padding:0;box-shadow:0 0 0 7px #ffae5230,0 0 30px #ffb567}#pin span{position:absolute;top:23px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:7px 11px;background:#0a141ee8;color:#ffd2a1;border-radius:6px;font-size:13px}
+@media(max-width:600px){nav{bottom:38px;right:10px}nav button{padding:10px;font-size:12px}#info{bottom:136px}#msg{font-size:10px}header{top:24px}footer{font-size:10px}}
+#city{background:#121e28}#city canvas{touch-action:none}#city canvas:first-child{display:block}#veil{background:linear-gradient(#050f1c96,transparent 27%,transparent 71%,#050e1baa),radial-gradient(ellipse at center,transparent 42%,#04101963)}
+#air{z-index:1}nav,aside,header,footer,#info,#edit{z-index:2}#panel{z-index:5}#edit{position:absolute;right:24px;top:24px;letter-spacing:.3px}#studio{position:absolute;z-index:4;right:18px;top:18px;max-height:calc(100dvh - 36px);overflow:auto;width:min(316px,94vw);padding:19px 21px;background:#0b141ef5;border:1px solid #71869959;border-radius:17px;box-shadow:0 12px 44px #03091378;backdrop-filter:blur(16px);color:#e1e6e9;scrollbar-width:thin}
+#studio h2{font:24px Georgia;margin:0 0 17px}#studio button{font-size:12px;padding:8px 10px}#studio #close{float:right;padding:3px 9px;font-size:19px}
+#studio label{display:block;margin:13px 0 0;font-size:13px}output{float:right;color:#e3ba8e;font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:7px 0 0;accent-color:#e4b580;height:13px;cursor:pointer}#street{width:53px;height:23px;border:none;padding:0;background:transparent;float:right}
+#studio .row{display:flex;justify-content:space-between;gap:4px}#studio .end{border-top:1px solid #ffffff20;margin-top:22px;padding-top:14px}#note{font-size:11px;line-height:1.45;margin:10px 0 0}#info{background:#0b1924be;padding:7px 10px;border-radius:7px;color:#ccd7de;font-size:12px}#info a{color:#ebc08e}body:has(#studio:not([hidden])) aside{visibility:hidden}
+@media(max-width:680px){#edit{right:12px;top:15px;font-size:12px;padding:9px}#studio{right:3vw;top:auto;bottom:10px;max-height:65dvh}header small{font-size:8px;letter-spacing:2px}h1{font-size:25px}#info{font-size:11px}nav{bottom:31px}#studio label{margin-top:9px}}
+@media(max-width:680px){#studio{padding:13px 15px;max-height:70dvh}#studio h2{font-size:21px;margin-bottom:10px}#studio label{margin-top:7px}#studio .end{margin-top:15px;padding-top:9px}#studio input[type=range]{margin-top:4px}#note{margin-top:6px}body:has(#studio:not([hidden])) :is(nav,#info,footer,#edit){visibility:hidden}}
+@media(max-width:350px){header small{letter-spacing:1px}#edit{font-size:11px}}
+#info{max-width:70vw}nav{gap:6px}@media(max-width:540px){nav{right:4vw}nav button{padding:9px 8px}#info{bottom:128px}aside{right:8px}}
+#dots{pointer-events:none;position:absolute;inset:0;z-index:1;overflow:hidden}
+.metroDot{position:absolute;top:0;left:0;pointer-events:auto;font:bold 12px Arial;color:white;text-shadow:0 1px 3px #000b;padding:0;border-radius:50%;border:1.6px solid #fff;width:20px;height:20px;box-shadow:0 1px 6px #000a}
+.metroDot span{pointer-events:none;white-space:nowrap;position:absolute;top:-2px;border-radius:6px;color:white;font:12px system-ui;background:#0a131cd9;padding:3px 6px}
+.metroDot.tiny{width:9px;height:9px;margin:5px;font-size:0;border-width:1px}
+#subway{position:absolute;z-index:4;right:15px;top:15px;padding:20px;max-height:calc(100dvh - 30px);width:min(350px,94vw);background:#0b141ef7;border:1px solid #41505c;border-radius:16px;box-shadow:0 10px 40px #0006;overflow:auto;scrollbar-width:thin}
+#subway h2{font:23px Georgia;margin:0}#subway p{font-size:12px}#subway button{padding:7px 9px;font-size:12px}#subway #mclose{float:right;font-size:19px;padding:2px 8px}#visibility{accent-color:#e4b580}#overview{margin-left:10px}#query{margin-top:10px;padding:10px;width:100%;border:1px solid #ffffff30;color:white;background:#193042;border-radius:7px;font:14px system-ui}#catalog h3{font-size:13px;font-weight:600;margin:13px 0 5px}#catalog button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ffffff15;font-size:13px}#catalog button:hover{background:#ffffff12}#catalog{max-height:40dvh;overflow:auto;scrollbar-width:thin}.credits{font-size:11px;color:#99acbd;margin-top:12px}
+#mini{margin:10px auto;background:#172534;position:relative;width:160px;height:230px;border-radius:9px}#subway #mini button{position:absolute;width:7px;height:7px;transform:translate(-50%,-50%);padding:0;border:0}#mini button.sel{outline:2px solid white;z-index:2}
+body:has(#subway:not([hidden])) aside{visibility:hidden}
+nav button{padding:10px}
+@media(max-width:870px){nav{right:10px;bottom:32px}nav button{font-size:12px;padding:8px}#info{bottom:122px}#subway{right:3vw}#pin span{font-size:11px}}
+@media(max-width:420px){#info{bottom:154px}nav button{font-size:11px}}
+#politics{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse at 70% 40%,#142c3d,#091421 70%);display:grid;grid-template-columns:clamp(290px,27vw,380px) 1fr;overflow:hidden}
+#politics[hidden],#powerPins[hidden],#powerCard[hidden]{display:none}
+#powerSide{background:#09111cdd;border-right:1px solid #7998ac36;padding:clamp(16px,2.1vw,36px);overflow:auto;scrollbar-width:thin}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#c7a674}
+#powerSide h2{font:normal clamp(27px,2.6vw,42px) Georgia;margin:13px 0}
+#powerSide p{font-size:12px;line-height:1.55;color:#a6bbc9}
+#lords{margin:18px 0}
+#lords button{display:flex;width:100%;padding:11px 6px;gap:12px;text-align:left;align-items:center;background:transparent;border:1px solid transparent;border-bottom-color:#94bad522;border-radius:4px;color:#e5e9ef}
+#lords button:is(:hover,.active){background:color-mix(in srgb,var(--baron) 15%,transparent);border-color:var(--baron)}
+#lords button b{font-weight:500;display:block;font-size:15px}
+#lords button em{font:12px system-ui;color:var(--baron)}
+#lords i,.pSeal{flex:none;display:grid;place-items:center;position:relative;background:#0e1821;color:#f8f2e7;border:1.5px solid var(--baron);width:38px;height:38px;border-radius:50%;box-shadow:0 0 12px #070d18}
+#lords i svg,.pSeal svg,#lords i img,.pSeal img{width:72%;height:72%;position:absolute}
+#lords img,.pSeal img{filter:brightness(0) invert(1);object-fit:contain}
+#lords .count{margin-left:auto;color:var(--baron);font-size:13px}
+.tintRow{display:flex;gap:10px;align-items:center;font-size:13px;margin:12px 0}
+.tintRow input{min-width:0;flex:1}
+#politics input{accent-color:#c9a66b}
+.powerCheck{display:block;font-size:13px;margin:9px 0}
+#powerActions{position:absolute;right:20px;top:17px;display:flex;gap:7px;align-items:center}
+#powerActions button{font-size:13px;padding:9px 13px}#powerActions #powerClose{font-size:20px;padding:5px 12px}
+#diagram{position:relative;min-height:0;min-width:0;padding:52px 14px 26px;overflow:hidden}
+#cityPlan{width:100%;height:100%;display:block}
+#diagramFoot{position:absolute;bottom:12px;left:22px;color:#829faf;font-size:11px}
+#land .zone{cursor:pointer;transition:fill-opacity .18s}
+#seals>g{cursor:pointer}
+#powerPins{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#powerPins .pSeal{position:absolute;pointer-events:auto;padding:0;box-shadow:0 2px 6px #000b}
+#powerPins button[hidden]{display:none}
+#powerPins button span{position:absolute;top:100%;margin-top:5px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 6px;background:#0b1521db;font-size:11px;border-radius:4px;color:white}
+#powerCard{position:absolute;z-index:3;top:132px;left:4vw;width:min(315px,88vw);padding:14px 16px;border:1px solid #ffffff27;background:#0a141ef0;border-radius:12px;font-size:13px;line-height:1.55}
+#powerCard button{float:right;padding:1px 7px;font-size:18px}
+#powerCard b{display:block;font:20px Georgia;margin-bottom:5px}
+#powerText p{font-size:12px}
+@media(max-width:820px){
+#politics{display:flex;flex-direction:column}
+#diagram{height:51dvh;padding:48px 0 17px;order:-1;flex-shrink:0}
+#diagramFoot{bottom:2px;font-size:10px}
+#powerSide{padding:12px 15px}
+#powerSide h2{font-size:23px;margin:4px 0}
+#powerActions{right:10px;top:7px}
+#lords{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:8px 0}
+#lords button{gap:6px;padding:6px 3px}#lords button b{font-size:12px}#lords button em{font-size:10px}
+#lords i{width:29px;height:29px}#lords .count{display:none}
+#powerSide p{margin:3px 0}.eyebrow{display:none}
+#powerPins .pSeal{width:31px;height:31px}
+}
+@media(max-width:500px){#info{bottom:165px}nav button{padding:8px 7px}}
+
+#authority.showing{border-color:#e4bb83;color:#e4bb83}#diagramFoot{pointer-events:none}#lords button em{filter:brightness(1.35)}
+#flat{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#flat[hidden],#retry[hidden],nav [hidden],aside [hidden],#dots[hidden]{display:none!important}
+nav,aside,#edit{z-index:3}#authority.showing,#metro.showing{background:#392e25;color:#ffd69e;border-color:#dfa861}
+nav{right:4vw}nav button{padding:10px 11px;font-size:13px}
+#info{pointer-events:none;bottom:calc(var(--bar,50px) + 52px)}
+#city .maplibregl-canvas{position:absolute;left:0;top:0}#city .maplibregl-marker{position:absolute;left:0;top:0}
+@media(max-width:900px){nav button{font-size:12px;padding:8px}#info{bottom:calc(var(--bar,110px) + 40px)}}
+@media(max-width:600px){nav{gap:4px}nav button{font-size:11px;padding:8px 7px}header{top:12px}header h1{font-size:21px}#edit{top:40px;padding:7px;font-size:11px}#powerCard{top:90px}}
+@media(max-height:500px){nav{bottom:5px}#info,footer,header p,header small{display:none}aside{scale:.75}}
+</style>
+<canvas id=flat hidden></canvas><div id=city></div><div id=veil></div><canvas id=air></canvas>
+<header><small>ОНЛАЙН ТОЛЬКО НОЧЬЮ</small><h1>Обводный канал</h1><p>Санкт-Петербург　 /　 01:30</p></header>
+<aside><button id=plus title="Приблизить">+</button><button id=minus title="Отдалить">−</button><button id=left title="Повернуть влево">↶</button><button id=right title="Повернуть вправо">↷</button><button id=reset title="К фабрике">⌖</button></aside>
+<div id=info>Загружаю карту Петербурга…</div>
+<div id=dots></div>
+<section id=subway hidden>
+<button id=mclose aria-label="Закрыть">×</button><h2>Метро Петербурга</h2>
+<p>Ноябрь 2023 · 5 линий · 72 станции</p>
+<label><input id=visibility type=checkbox checked> Показывать на карте</label>
+<button id=overview>Вся сеть</button>
+<input id=query placeholder="Найти станцию" aria-label="Поиск станции">
+<div id=mini hidden></div><p id=which></p><div id=catalog></div>
+<div class=credits>Координаты станций ориентировочные, без отдельных выходов. <a href="https://ru.wikipedia.org/wiki/Список_станций_Петербургского_метрополитена" target="_blank" rel="noopener">Список станций · Википедия</a></div>
+</section>
+<div id="politics" hidden>
+<section id="powerSide">
+<div class="eyebrow">ПЕТЕРБУРГ　 /　 НОЯБРЬ 2023</div>
+<h2>Семь баронств</h2>
+<p id="zoneHint">Выбери барона или район</p>
+<div id="lords"></div>
+<div class="tintRow"><label for="opacity">Заливка</label><input id="opacity" type="range" min="0" max="35" value="10"><output id="opacityOut">10%</output></div>
+<label class="powerCheck"><input type=checkbox id="bordersOnly"> Только границы и гербы</label>
+<label class="powerCheck"><input type=checkbox id="onCity" checked> Показывать на карте города</label>
+<p id="powerStatus"></p>
+</section>
+<div id="diagram">
+<svg id="cityPlan" viewBox="0 0 1280 1190" role="group" aria-label="Схема районов и баронств"><defs>
+<pattern id="gridCity" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#7193ac" stroke-opacity=".09"/></pattern>
+<pattern id="streetsCity" width="63" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0H63V80H0ZM21 0V80M42 0V80M0 20H63M0 40H63M0 60H63" fill="none" stroke="#adcedb" stroke-width=".8" opacity=".14"/></pattern></defs>
+<rect width="1280" height="1190" fill="url(#gridCity)"/>
+<text x="245" y="346" font-size="18" fill="#7092a7" letter-spacing="8" transform="rotate(16 245 346)">ФИНСКИЙ ЗАЛИВ</text>
+<g id="land"></g><g id="rivers" stroke="#071829" stroke-width="7" stroke-linecap="round" fill="none" pointer-events="none">
+<path d="M725 600L778 577 815 595 861 610 887 605 919 578 922 614 907 657 932 671 946 697 975 725 981 755 1025 757 1046 742 1082 760"/>
+<path d="M775 578L750 608 776 645 817 652 853 613M765 528L775 554 806 567 820 591"/>
+</g><g id="seals"></g></svg>
+<div id="diagramFoot">Схема владений · границы обобщены</div>
+</div>
+<div id="powerActions"><button id="allLords">Все бароны</button><button id="toCity" class="gold">На карту ↗</button><button id="powerClose" aria-label="Закрыть">×</button></div>
+</div>
+<div id="powerPins" hidden></div>
+<div id="powerCard" hidden><button id="dismissPower">×</button><div id="powerText"></div></div>
+<nav><button id=authority>Власть</button><button id=metro>Ⓜ　Метро</button><button id=barons>Бароны</button><button id=searchM>Станции</button><button id=retry hidden>Загрузить 3D</button><button id=mode>Схема района</button><button class=gold id=enter>Красный Треугольник　↗</button><button id=tilt>Вид сверху</button><button id=rain class=on>Дождь</button><button id=traffic class=on>Машины</button></nav>
+<footer>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://openfreemap.org/">OpenFreeMap</a></footer>
+<button id=edit>☷　Свет и погода</button>
+<section id=studio hidden aria-label="Свет и погода">
+<button id=close aria-label="Закрыть">×</button><h2>Свет и погода</h2>
+<div class=row id=looks></div>
+<div id=sliders></div>
+<label>Асфальт <input type=color id=street></label>
+<div class="row end"><button id=undo>По умолчанию</button><button id=save class=gold>Сохранить</button></div><p id=note>Настройки сохраняются в этом браузере.</p>
+</section>
+<div id=panel hidden><button id=back>← Петербург</button><span id=msg>Модель хроники</span><iframe title="Территория фабрики"></iframe></div>
+<script>
+const $=s=>document.getElementById(s),F=document.querySelector('iframe'),panel=$('panel')
+let loaded=false,failed=false,map,wet=true,cars=true,paths=[]
+function enter(){hidePower(); $("subway").hidden=true; $("studio").hidden=true;panel.hidden=false;if(!F.srcdoc)F.srcdoc="<!doctype html><html lang=\"ru\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"theme-color\" content=\"#20362e\"><title>Красный Треугольник · 2023<\/title><style>\n*{box-sizing:border-box}body{margin:0;background:#e4e7de;color:#26392f;font:15px system-ui,Arial,sans-serif}canvas#map{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}canvas#map:active{cursor:grabbing}button,select{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #d88246}header,.tools,.panel,.guide,details{position:fixed;z-index:2}header{left:20px;top:18px;display:flex;align-items:center;gap:13px;padding:12px 19px 13px 14px;background:#fbfbf4f5;border:1px solid #b9c4b5;box-shadow:0 3px 16px #25383112;border-radius:5px}i.logo{display:block;width:34px;height:38px;background:#a84833;clip-path:polygon(50% 3%,98% 95%,2% 95%,50% 3%,50% 35%,27% 78%,74% 78%,50% 35%)}h1{font:600 clamp(21px,2.35vw,34px)/1.08 Georgia,serif;letter-spacing:-1px;margin:0}header small{display:block;font-size:11px;letter-spacing:1.2px;margin:4px 0 0;text-transform:uppercase;color:#536256}.tools{top:18px;right:18px;display:flex;gap:4px;background:#fbfbf4f5;border:1px solid #bdc6b9;padding:4px;border-radius:6px}.tools button,.guide button,.panel button{background:none;border:0;border-radius:3px;padding:8px 11px}.tools button[aria-pressed=true],.tools button:hover,.guide button:hover{background:#dce4d6}.guide{bottom:19px;right:18px;display:flex;align-items:center;background:#263b31;color:#fff;border-radius:5px;padding:3px}.guide button{font-size:19px;min-width:36px;color:inherit}.guide button:hover{background:#475d50}.panel{bottom:20px;left:20px;width:min(345px,calc(100vw - 40px));background:#fbfbf5f7;padding:13px 16px 15px;box-shadow:0 4px 22px #24372922;border:1px solid #b8c4b8;border-radius:5px}.panel select{width:100%;border:0;border-bottom:1px solid #c7cfc4;background:transparent;padding:6px 0 9px;font-weight:600}.panel h2{font:600 21px Georgia;margin:12px 0 5px}.panel p{font-size:14px;line-height:1.4;margin:5px 0;color:#45594c}.panel small{font-size:12px;color:#64766a}.panel [hidden]{display:none}details{right:18px;top:72px;background:#fbfbf5f5;border:1px solid #bdc6b9;border-radius:4px;max-width:230px;padding:7px 11px;font-size:13px}summary{cursor:pointer}details p{line-height:1.45;margin:8px 0 0}@media(max-width:700px){header{left:8px;top:8px;padding:7px 10px;gap:7px}i.logo{width:21px;height:25px}header small{font-size:9px}.tools{right:8px;top:67px}.tools button{padding:6px 8px;font-size:13px}.panel{left:8px;bottom:55px;width:min(285px,calc(100vw - 16px));padding:8px 11px}.guide{right:8px;bottom:8px}details{right:8px;top:109px}.panel h2{font-size:18px}.panel p{font-size:13px}}@media(max-height:520px){.panel{max-width:240px;bottom:8px}.panel p{font-size:12px}header{top:6px}.tools{top:6px}}\n.panel select[hidden]{display:none} @media(max-width:390px){.tools button{padding-inline:6px}} body.night{background:#111c28;color:#e3e9e7}\nbody.night header,body.night .tools,body.night .panel,body.night details,body.night .guide{background:#202e3bf5;border-color:#465563;color:#e3e9e7}\nbody.night small,body.night .panel p{color:#bdcbc9}\nbody.night select{color-scheme:dark}\nbody.night button[aria-pressed=true],body.night .tools button:hover{background:#3c4d5b}\n@media(max-width:410px){.tools{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 16px)}.tools button{font-size:12px;padding:6px}details{top:126px}}\n@media(min-width:701px) and (max-width:860px){header h1{font-size:17px}header{left:8px;padding:8px;top:10px}header small{font-size:8px}.tools{right:8px;top:10px}.tools button{padding:7px;font-size:12px}}@media(max-width:700px){.tools{top:67px}}<\/style><canvas id=\"map\" tabindex=\"0\" aria-label=\"Интерактивная трёхмерная карта Красного Треугольника\"><\/canvas><header><i class=\"logo\"><\/i><div><h1>Красный Треугольник<\/h1><small>Санкт-Петербург · 13 ноября 2023<\/small><\/div><\/header><div class=\"tools\"><button id=\"plan\" aria-pressed=\"false\">Вид сверху<\/button><button id=\"labels\" aria-pressed=\"true\">Подписи<\/button><button id=\"roads\" aria-pressed=\"false\">Проезды<\/button><button id=\"night\" aria-label=\"Ночной режим\" aria-pressed=\"false\" title=\"Переключить день и ночь\">День / ночь<\/button><button id=\"home\" title=\"Вернуть общий вид\">Обзор<\/button><\/div><details><summary>Управление<\/summary><p>Тяни, чтобы вращать. Колесо — масштаб, Shift или правая кнопка — сдвиг. На телефоне два пальца меняют масштаб и сдвигают карту. Нажми на корпус или выбери место в списке.<\/p><p>Клавиши ← → вращают, ↑ ↓ меняют наклон, + и − приближают и отдаляют.<\/p><\/details><div class=\"panel\"><select id=\"locations\" aria-label=\"Выбрать место\"><option value=\"\">Места квартала<\/option><\/select><select id=\"routes\" aria-label=\"Выбрать маршрут\" hidden><option value=\"\">Въезды и пеший маршрут<\/option><\/select><div id=\"info\" hidden><h2 id=\"where\"><\/h2><p id=\"descr\"><\/p><\/div><\/div><div class=\"guide\"><button id=\"left\" aria-label=\"Повернуть влево\">↶<\/button><button id=\"right\" aria-label=\"Повернуть вправо\">↷<\/button><button id=\"minus\" aria-label=\"Отдалить\">−<\/button><button id=\"plus\" aria-label=\"Приблизить\">+<\/button><\/div><script>\n'use strict';\nconst map=document.querySelector('#map'),baseCtx=map.getContext('2d',{alpha:false});let ctx=baseCtx;const $=id=>document.getElementById(id);\nconst blocks=[],places=[],trees=[],groundShapes=[],cars=[],sprites=[],pick=[],markers=[];let seed=21997;\nfunction rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}\nconst poly=s=>s.split(' ').map(v=>v.split(',').map(Number));\nfunction shape(s,color,edge){groundShapes.push([typeof s==='string'?poly(s):s,color,edge])}\nfunction lines(g,pts){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}\nfunction place(name,desc,x,y,tag=false){places.push({name,desc,x,y,tag});return places.length-1}\nfunction rect(x,y,w,d,a=0){const rad=a*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([u,v])=>[x+c*u-s*v,y+s*u+c*v])}\nconst colors={brick:'#ad634c',dark:'#87503f',ochre:'#bd8256',cream:'#cbbb9b',white:'#d4d1bd',glass:'#738d8b',green:'#849687'};\nfunction b(id,x,y,w,d,fl,a=0,mat='brick',style='mill',roof='gable'){const ob={id,x,y,w,d,fl,a,h:fl*5.1,mat,style,roof:style==='home'?'flat':roof,pts:rect(x,y,w,d,a)};blocks.push(ob);return ob}\nfunction at(ob,u,v){let a=ob.a*Math.PI/180;return [ob.x+Math.cos(a)*u-Math.sin(a)*v,ob.y+Math.sin(a)*u+Math.cos(a)*v]}\nfunction raised(parent,u,v,w,d,h,mat,style,roof='flat'){const [x,y]=at(parent,u,v);const ob=b(parent.id,x,y,w,d,1,parent.a,mat,style,roof);ob.base=(parent.base||0)+parent.h;ob.h=h;return ob}\nconst tower=place('Свечка Сигмы','Башня «Сигма Девелопмент». Внизу — офисы компании, верхние три этажа занимает Сигма. Бежевое жилое крыло примыкает к углу основания башни. Четырёхэтажное крыло основания вровень с бежевым домом. Под квартирами проходит проездная арка. С открытой парковки можно свернуть в подземный гараж.',627,815,true);\nconst service=place('Хозблок и мастерская Жени','Увеличенная мастерская под пилообразной крышей примыкает к торцу жилого крыла. Рядом с ней автомойка.',510,829,true);\nconst annex=place('Деловой дом «Фабричный»','Двухэтажный корпус у западного торца Свечки. Внизу помещения под услуги и ресепшен, наверху офисы. Вход обращён к открытой парковке.',592,853,true);\nconst garage=place('Въезд в подземный паркинг','Заезд с открытой парковки через боковой проезд у основания Свечки. Рампа спускается под башню.',636,843);\nconst park=place('Центральный парк','Парк в кольце льготного жилья. Липовые аллеи и дорожки в центре. Вдоль жилых крыльев проходит дворовой проезд для доставки и переездов.',524,732,true);\nconst h4=place('Льготное жильё · 4 этажа','Восточный ряд домов «Сигма Девелопмент» вдоль парка.',592,703);\nconst h5=place('Льготное жильё · 5 этажей','Юго-западный жилой двор рядом с сервисными корпусами.',452,780);\nconst h6=place('Льготное жильё · 6 этажей','Северный жилой ряд «Сигма Девелопмент». Окна выходят в сторону парка.',478,631);\nconst h7=place('Льготное жильё · 7 этажей','Западная сторона парка. Самые высокие дома льготной программы.',414,705);\nconst health=place('Больница','Больничный корпус с приёмным отделением и тихим двором.',355,797);\nconst fire=place('Пожарная часть','Депо с красными воротами и учебной башней у северного въезда.',342,713);\nconst police=place('Полиция','Участок на восточной стороне делового квартала.',263,781);\nconst bc=place('Деловой квартал у Обводного','Три бизнес-центра с офисными этажами, стеклянными вестибюлями и витринами. Офисы и торговая галерея выходят на площадь со стороны Обводного канала.',173,775,true);\nconst trade=place('Торговая площадь','Кофейни, пекарня и небольшие магазины. По променаду через переход можно дойти до Ремесленных дворов. Активные входы и уличные столики обращены к набережной.',136,781,true);\nconst buffer=place('Тихий сквер','Полоса деревьев и пешеходная дорожка со стороны семиэтажного крыла. Подъезды жилого дома выходят к парку, а торговая площадь расположена за офисными корпусами.',368,672);\nconst shop=place('Магазины','Торговая галерея и небольшие магазины вдоль южной улицы.',192,882);\nconst school=place('Школьный квартал','Две школы с общим спортивным двором на южной стороне района.',464,911,true);\nconst metro=place('Метро «Нарвская»','Вестибюль у южной площади. От метро можно пройти к башне и в школьный квартал.',625,980,true);\nconst parking=place('Парковки','Открытая парковка вдоль Свечки и делового дома «Фабричный». Заезд со Старо-Петергофского проспекта. С площадки есть прямой спуск под башню.',651,876);\nconst north=place('Северный жилой двор','Обычные квартиры в новых секциях с кирпичными фасадами. Жилые дворы открываются к набережной.',161,538);\nconst loft=place('Машинный зал','В бывшем машинном зале открыли рынок ремесленников. Сохранены пилообразная кровля и промышленная труба.',309,475,true);\nconst boiler=place('Котельная','Старые кирпичные трубы, выставочный зал и кафе в корпусе котельной.',253,589);\nconst bath=place('Круглый зал','Небольшая районная сцена в круглом кирпичном корпусе с металлической кровлей.',185,528);\nconst dock=place('Набережная','Променад вдоль канала с рядами деревьев и лестницами к воде.',99,613);\nconst sport=place('Спортивная территория','На узком северном участке размещены беговая дорожка, корты и клуб гребли.',302,363,true);\nfunction buildingRows(id,rows){for(const row of rows)b(id,...row)}\nbuildingRows(h4,[[563,661,49,22,4,55,'ochre','home'],[594,710,52,23,4,55,'brick','home'],[625,754,42,22,4,55,'cream','home']]);\nbuildingRows(h5,[[437,754,28,21,5,63,'cream','home'],[448,790,33,22,5,64,'brick','home'],[474,804,19,16,5,-32,'ochre','home']]);\nbuildingRows(h6,[[451,651,39,22,6,-36,'brick','home'],[490,624,39,22,6,-36,'ochre','home'],[522,601,27,19,6,-36,'cream','home']]);\nbuildingRows(h7,[[392,694,40,23,7,66,'dark','home'],[412,732,32,22,7,64,'brick','home'],[417,678,30,20,7,-34,'cream','home']]);\nconst towerBase={x:633,y:811,a:-35};\nconst [mainX,mainY]=at(towerBase,-10.5,0),[rightX,rightY]=at(towerBase,25.5,0);\nconst podium=b(tower,mainX,mainY,51,43,2,-35,'brick','mill','flat');\npodium.ramp=true;\nb(tower,rightX,rightY,21,43,4,-35,'brick','mill','flat');\nconst shaft=raised(podium,10.5,0,30,28,48,'glass','tower');\nconst crown=raised(shaft,0,0,25,23,16,'ochre','crown');\nraised(crown,0,0,12,10,5,'green','metal','gable');\nconst [annexX,annexY]=at(towerBase,-56,8);\nb(annex,annexX,annexY,39,27,2,-35,'cream','office','flat');\nconst [rampX,rampY]=at(podium,0,26);\nObject.assign(places[garage],{x:rampX,y:rampY});\nbuildingRows(service,[[505,825,48,20,2,32,'dark','garage','saw'],[535,850,23,15,1,32,'cream','garage','flat']]);\nbuildingRows(fire,[[340,714,43,20,2,-24,'brick','fire','flat'],[322,701,10,12,5,-24,'brick','tower','gable']]);\nbuildingRows(health,[[362,805,74,25,4,64,'white','hospital','flat'],[338,781,32,21,3,-28,'cream','hospital','flat'],[378,832,35,20,3,-26,'white','hospital','flat']]);\nbuildingRows(bc,[\n [155,737,83,31,6,0,'brick','office','flat'],\n [221,768,32,77,8,0,'glass','office','flat'],\n [170,808,70,28,5,0,'dark','office','flat'],\n]);\nbuildingRows(trade,[[112,767,18,11,1,90,'cream','shopfront','flat'],[114,797,18,10,1,90,'ochre','shopfront','flat']]);\nbuildingRows(police,[[262,793,53,22,3,91,'green','mill','flat'],[261,737,36,23,2,2,'cream','mill']]);\nbuildingRows(shop,[[148,886,63,24,2,1,'brick','retail'],[219,877,59,23,2,1,'ochre','retail'],[157,912,77,16,1,-5,'cream','retail','flat']]);\nbuildingRows(school,[[397,925,74,22,3,32,'ochre','school'],[418,911,38,20,3,-54,'cream','school'],[535,931,61,22,3,25,'brick','school'],[549,925,27,19,2,-63,'cream','school']]);\nbuildingRows(north,[[119,546,32,16,4,90,'ochre','home'],[127,620,29,16,4,90,'brick','home'],[171,678,37,16,4,0,'cream','home'],[166,456,39,17,4,-42,'brick','home'],[238,439,57,21,4,-55,'ochre','home']]);\nbuildingRows(loft,[[305,475,52,29,2,34,'brick','mill','saw'],[363,508,51,24,3,33,'cream','mill'],[403,536,31,24,2,33,'brick','retail','flat']]);\nbuildingRows(boiler,[[260,612,43,24,3,74,'dark','mill','saw'],[271,654,45,22,2,-18,'ochre','retail'],[187,610,43,23,2,0,'brick','mill']]);\nbuildingRows(sport,[[159,275,47,14,1,32,'green','retail'],[413,461,53,13,1,36,'brick','mill']]);\nbuildingRows(metro,[[625,980,25,25,2,-29,'cream','metro','hip']]);\nconst courts=place('Двор прядильни','Обычное жильё в небольших кирпичных корпусах. Во дворе оранжерея, в бывшей заводской конторе пекарня.',176,413);\nconst craft=place('Ремесленные дворы','Ремесленные мастерские, керамика, книжная лавка, дизайн-магазины и кофейни с витринами на первом этаже. По променаду можно пройти к деловому кварталу.',166,641,true);\nbuildingRows(courts,[[115,330,22,12,3,34,'ochre','home'],[120,370,22,13,3,90,'brick','home'],[150,384,23,13,4,34,'dark','home'],[184,407,23,12,3,34,'cream','home'],[136,414,20,12,2,0,'brick','retail'],[115,472,23,13,3,90,'cream','home'],[185,477,24,13,3,35,'ochre','home'],[224,476,23,14,4,35,'brick','home'],[257,498,25,13,3,35,'cream','home'],[301,535,23,13,3,35,'dark','home'],[329,549,22,14,4,35,'brick','home'],[360,574,23,13,3,-35,'cream','home']]);\nbuildingRows(craft,[[154,567,24,13,2,90,'ochre','shopfront','flat'],[192,566,23,12,2,0,'brick','shopfront','flat'],[221,625,17,13,2,90,'ochre','shopfront','flat'],[163,650,23,13,4,0,'brick','shopfront','flat'],[193,650,21,13,4,0,'cream','shopfront','flat'],[227,671,23,13,3,0,'dark','shopfront','flat'],[115,669,27,13,3,90,'brick','shopfront','flat']]);\nconst libraryNorth=place('Библиотека и медиатека','Библиотека в бывшей фабричной конторе с читальным залом и районным архивом.',227,518,true);\nconst clinicNorth=place('Северная поликлиника','Амбулаторное отделение и лаборатория. Вход со стороны жилого двора.',166,460);\nconst kindergarten=place('Детский сад','Детский сад с закрытым двором и площадкой внутри северного квартала.',258,559);\nconst community=place('Районный центр','Клуб, кружки и зал для собраний в восстановленном кирпичном корпусе.',219,625);\nconst marketNorth=place('Продуктовый рынок','Крытый продуктовый рынок с пекарней и небольшими лавками.',146,590);\nconst infill=place('Северные жилые кварталы','Обычные квартиры в пяти- и шестиэтажных кирпичных секциях. Между домами проходят дворы с магазинами и общественными зданиями.',191,558);\nconst extra=[\n'84,430 144,430 179,428 197,431 202,444 202,477 216,500 235,505 257,518 270,525 285,550 285,585',\n'84,494 137,494 137,430',\n'137,494 137,547 132,562 132,585',\n'202,444 211,410 179,389 156,369 129,351 84,351',\n'270,525 294,508 329,528 365,551 392,572 399,593 375,620 309,620',\n'143,585 143,694 198,694 248,694 292,692',\n'143,630 190,630 209,637 211,694',\n'293,751 322,751 349,739 368,728 378,720',\n'322,751 309,773 309,824 327,843 369,867',\n'293,829 262,829 218,829 218,842',\n'348,963 352,955 371,935',\n'463,984 476,950 500,952',\n'260,843 260,907 237,923',\n'309,620 305,620','674,977 667,957 681,941 712,932 723,929','723,929 731,912 750,885'\n];\nfunction clearance(x,y,pts){\n let gap=Infinity;\n for(let i=1;i<pts.length;i++){\n let [a,b]=pts[i-1],u=pts[i][0]-a,v=pts[i][1]-b,t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v)));\n gap=Math.min(gap,Math.hypot(x-a-u*t,y-b-v*t))}\n return gap\n}\nconst fixedNorth=[[0,238,530,34,17,3,\"cream\",\"school\"],[1,113,450,31,16,3,\"white\",\"hospital\"],[2,308,570,32,16,2,\"ochre\",\"school\"],[3,118,645,33,16,3,\"brick\",\"mill\"],[4,113,515,34,16,2,\"dark\",\"retail\"],[5,108,390,20,12,4,\"ochre\",\"home\"],[5,108,415,23,14,5,\"brick\",\"home\"],[5,158,490,26,12,6,\"cream\",\"home\"],[5,253,550,20,14,4,\"ochre\",\"home\"],[5,333,605,23,12,5,\"brick\",\"home\"],[5,228,650,26,14,6,\"cream\",\"home\"],[5,198,385,20,12,4,\"ochre\",\"home\"],[5,253,470,23,14,5,\"brick\",\"home\"],[5,223,555,26,12,6,\"cream\",\"home\"],[5,223,600,20,14,4,\"ochre\",\"home\"],[5,263,570,23,12,5,\"brick\",\"home\"],[5,228,400,26,14,6,\"cream\",\"home\"],[5,263,450,20,12,4,\"ochre\",\"home\"],[5,363,600,23,14,5,\"brick\",\"home\"],[5,328,635,26,12,6,\"cream\",\"home\"],[5,408,570,20,14,4,\"ochre\",\"home\"],[5,278,435,23,12,5,\"brick\",\"home\"],[5,178,365,26,14,6,\"cream\",\"home\"],[5,433,550,20,12,4,\"ochre\",\"home\"],[5,433,570,23,14,5,\"brick\",\"home\"]];\nfor(let [n,x,y,w,d,f,m,t] of fixedNorth){\n const id=libraryNorth+n;\n if(id!==infill)Object.assign(places[id],{x,y});\n b(id,x,y,w,d,f,0,m,t,'flat')\n}\nconst turf='#c7d1bf', plot='#dedfd5';\nshape('93,265 498,548 297,695 95,697',plot);\nshape('95,715 285,718 282,833 95,837','#c4c4ae');\nshape('102,856 277,849 288,895 104,939',plot);\nshape('308,700 350,680 420,834 301,889','#c4c5b0');\nshape('365,675 513,566 645,751 604,777 561,821 489,843 433,833','#bdc6af');\nshape('463,689 531,642 593,747 547,813 492,781',turf);\nshape('309,901 426,849 490,855 614,949 547,976 358,965','#aabf9b');\nshape('552,858 607,785 650,766 752,908 679,947 623,936','#c9c8b8');\nshape('93,197 371,350 492,525 132,276','#b1c29d');\nfunction road(g,pts,width,color){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.lineWidth=width;g.strokeStyle=color;g.lineCap='round';g.lineJoin='round';g.stroke()}\nconst streets=[\n ['наб. Обводного канала','83,120 85,1000',85,625],\n ['ул. Розенштейна','82,254 206,341 510,550',277,392],\n ['ул. Ивана Черных','510,550 654,754 777,920',692,806],\n ['','81,186 371,343 513,379 924,425',550,383],\n ['Старо-Петергофский пр.','8,965 86,952 214,932 296,901 430,839 466,839 505,861 619,941 649,963 672,978',199,935],\n ['пл. Стачек','576,1033 616,1010 672,978 808,908',748,928]\n];\nconst courtyardPath=points=>points.map(([u,v])=>at(towerBase,u,v).map(n=>n.toFixed(2)).join(',')).join(' ');\nconst courtyardLoop=courtyardPath([[-77,-28],[-91,-53],[-99,-83],[-107,-108],[-107,-204],[-99,-213],[3,-213],[9,-205],[8,-42],[1,-29],[-77,-28]]);\nconst courtyardAccess=courtyardPath([[-92,26],[-88,14],[-87,6],[-87,-12],[-82,-23],[-77,-28]]);\nconst gateCenter=at(towerBase,-87,6);\nconst gate=place('Шлагбаум во двор','Служебный въезд рядом с деловым домом «Фабричный». За шлагбаумом проезд вдоль жилых крыльев и карманы для разгрузки.',...gateCenter);\nconst entries=[\n ['С Обводного · северные дворы','Въезд с набережной между кирпичными корпусами. Прямо — к жилым и ремесленным дворам. По центральному проезду можно выехать к деловому кварталу.','85,585 145,585 208,585 310,585'],\n ['С Обводного · деловой квартал','Западный въезд с набережной. Справа — деловой квартал и торговая площадь. Слева у перехода начинается променад к Ремесленным дворам. Дальше по правой стороне — полиция. Дальше вдоль проезда — пожарная часть и северный выезд на улицу Ивана Черных.','85,708 292,702 355,671 511,550'],\n ['С Ивана Черных · Свечка','Поворот с улицы Ивана Черных к северной стороне Свечки. Для парковки и мастерской удобнее южный въезд.','654,754 645.48,751.87 630.74,762.19 616,772.52 608,781'],\n ['Со Старо-Петергофского · мастерская и парковка','Въезд с проспекта севернее площади Стачек. Слева хозблок. Дальше открытая парковка у «Фабричного» и Свечки. С парковочного проезда можно повернуть на рампу подземного паркинга.','505,861 536,878 572,886 607,894 628,873 646,859 642,842'],\n ['От «Нарвской» · пешком','От выхода метро у площади Стачек по дорожке вдоль внешнего края парковки, затем мимо «Фабричного» и через проход между домами в парк.','621,962 623,942 609,922 595,902 581,880 565,867 561,850 568,829 585,797 567,768 549,746',true],\n ['Во двор · через шлагбаум','От открытой парковки поверни к торцу «Фабричного» и въезжай через шлагбаум. Проезд идёт вдоль жилых корпусов. Вдоль него есть карманы для разгрузки.',courtyardAccess+' '+courtyardLoop.split(' ').slice(1).join(' ')],\n];\nentries[2][2]+=' 614,789';const localRoads=[[[85, 585], [145, 585], [208, 585], [310, 585]], [[85, 708], [292, 702], [355, 671], [510, 550]], [[654, 754], [645.48, 751.87], [630.74, 762.19], [616, 772.52], [608, 781], [613.984, 788.977]], [[505, 861], [536, 878], [572, 886], [607, 894], [628, 873], [646, 859], [642, 842]], [[572, 886], [568.94, 872.94], [565.18, 865.82], [554.85, 851.07], [552.64, 839.19], [553.87, 832.23]], [[553.87, 832.23], [528.06, 819.78], [504.3, 799.79], [483.4, 783.9], [428.34, 705.27], [429.73, 693.3], [513.29, 634.8], [522.79, 637.91], [615.46, 772.01], [617.19, 786.67], [553.87, 832.23]], [[310, 585], [301, 651], [292, 702]], [[85, 847], [294.813, 841.964]], [[292, 702], [296, 901], [361, 973], [547, 992], [616, 1010]], [[355, 671], [430, 839]], [[84, 430], [144, 430], [179, 428], [197, 431], [202, 444], [202, 477], [216, 500], [235, 505], [257, 518], [270, 525], [285, 550], [285, 585]], [[84, 494], [137, 494], [137, 430]], [[137, 494], [137, 547], [132, 562], [132, 585]], [[202, 444], [211, 410], [179, 389], [156, 369], [129, 351], [84, 351]], [[270, 525], [294, 508], [329, 528], [365, 551], [392, 572], [399, 593], [375, 620], [305.227, 620]], [[143, 585], [143, 694], [198, 694], [248, 694], [292, 702]], [[143, 630], [190, 630], [209, 637], [211, 694]], [[292.985, 751], [322, 751], [349, 739], [368, 728], [377.062, 720.419]], [[322, 751], [309, 773], [309, 824], [327, 843], [369.085, 867.184]], [[294.552, 828.969], [262, 829], [218, 829], [218.043, 843.802]], [[348, 958.6], [352, 955], [371, 935]], [[463, 983.419], [476, 950], [500, 952]], [[260, 842.793], [260, 907], [237.002, 923.304]], [[672, 978], [667, 957], [681, 941], [712, 932], [723, 929]], [[723, 929], [731, 912], [750, 883.56]]].map(line=>line.map(p=>p.join(',')).join(' '));\nconst paths=[[[463, 699], [501, 719], [536, 709], [557, 683]], [[501, 719], [484, 754], [502, 776]], [[536, 709], [549, 746], [574, 775]], [[549, 746], [518, 762], [502, 776]], [[489, 781], [552, 815], [593, 753]], [[469, 687], [531, 646], [591, 748]], [[553.99, 667.31], [546.624, 672.4]], [[584.58, 716.595], [579.562, 720.063]], [[626.72, 756.46], [630.737, 762.192]], [[634.75, 767.925], [630.734, 762.194]], [[446.355, 749.235], [454.924, 743.234]], [[457.885, 785.18], [475.607, 772.771]], [[482.06, 798.965], [489.809, 788.773]], [[457.465, 659.9], [464.034, 669.284]], [[496.465, 632.9], [502.892, 642.08]], [[532.925, 593.065], [537.913, 589.544]], [[381.495, 698.68], [369.707, 703.943]], [[402.115, 736.82], [387.33, 743.42]], [[422.595, 686.29], [429.73, 693.3]], [[612.07, 799.41], [607.777, 793.443]], [[662.49, 790.35], [674.397, 781.527]], [[575.745, 860.86], [565.436, 866.304]], [[510.3, 816.52], [516.055, 809.68]], [[544.755, 856.09], [554.85, 851.07]], [[359.64, 705.255], [368.522, 701.29]], [[319.56, 695.52], [316.755, 689.819]], [[373.235, 799.52], [405.871, 784.95]], [[323.87, 788.51], [309, 788.51]], [[382.38, 840.99], [390.018, 857.499]], [[155, 721.5], [154.55, 705.984]], [[221, 806.5], [221, 829]], [[205, 808], [221, 808]], [[106.5, 767], [85, 767]], [[109, 797], [85, 797]], [[261.54, 819.495], [261.54, 829]], [[278.99, 737.63], [292.711, 737.354]], [[148.205, 874], [147.521, 845.499]], [[248.495, 877.515], [260, 877.515]], [[157.695, 919.97], [160.872, 940.301]], [[391.17, 934.33], [371, 935]], [[429.17, 895.63], [407.735, 849.302]], [[530.35, 940.97], [500, 952]], [[555.125, 912.97], [563.022, 901.717]], [[127, 546], [136.3, 549.1]], [[135, 620], [143, 620]], [[171, 686], [171, 694]], [[180.49, 442.955], [182.875, 428.646]], [[221.65, 462.345], [202, 462.345]], [[296.895, 487.02], [294, 508]], [[356.465, 518.065], [343.996, 537.581]], [[396.46, 546.065], [382.21, 564.386]], [[254.075, 591.335], [254.075, 585]], [[292.4, 647.05], [301.372, 648.273]], [[187, 621.5], [187, 630]], [[155.29, 280.935], [143.991, 296.78]], [[409.18, 466.255], [402.443, 476.054]], [[631.06, 990.93], [635.568, 998.818]], [[124.115, 336.155], [124.115, 351]], [[120, 359], [120, 351]], [[153.635, 378.61], [159.412, 371.967]], [[187.355, 402.03], [190.817, 396.755]], [[136, 420], [136, 430]], [[115, 483.5], [115, 494]], [[194.83, 483.885], [203.12, 478.839]], [[214.575, 469.405], [214.575, 462.345]], [[253.27, 503.32], [247.806, 512.567]], [[304.73, 529.675], [311.426, 517.958]], [[333.015, 543.27], [338.779, 534.248]], [[369.42, 567.405], [375.704, 559.325]], [[154, 579], [154, 585]], [[192, 572], [192, 585]], [[221, 633.5], [209, 637]], [[151.5, 650], [143, 650]], [[203.5, 650], [209.449, 649.791]], [[215.5, 671], [210.2, 671.186]], [[121.5, 669], [143, 669]], [[255, 530], [260.459, 519.862]], [[128.5, 450], [137, 450]], [[308, 578], [308, 585]], [[134.5, 645], [143, 645]], [[130, 515], [137, 515]], [[98, 390], [84, 390]], [[108, 422], [108, 430]], [[145, 490], [137, 490]], [[263, 550], [279.176, 540.294]], [[333, 611], [333, 620]], [[215, 650], [209.463, 650.194]], [[188, 385], [183.456, 391.924]], [[253, 477], [236.078, 505.637]], [[223, 561], [223, 585]], [[223, 593], [223, 585]], [[263, 576], [263, 585]], [[215, 400], [209.209, 408.825]], [[263, 456], [294, 508]], [[363, 607], [363, 620]], [[328, 629], [328, 620]], [[398, 570], [392, 572]], [[289.5, 435], [306.584, 410.151]], [[165, 365], [159.144, 371.734]], [[443, 550], [464.504, 518.721]], [[444.5, 570], [459.601, 589.344]], [[218.71, 284.065], [228.972, 265.305]], [[255.975, 307.64], [267.58, 286.425]], [[302.235, 334.215], [314.375, 312.024]], [[347.975, 362.64], [361.548, 337.829]], [[387.685, 395.685], [399.672, 388.057]], [[206.2, 513.835], [216, 500]], [[232.725, 580.655], [232.725, 585]], [[242.725, 572.655], [242.725, 585]], [[335.07, 457.9], [348.218, 438.775]], [[619, 969], [621, 962], [623, 942], [609, 922], [595, 902], [581, 880], [565, 867], [561, 850], [568, 829], [585, 797], [567, 768], [549, 746]], [[463, 699], [469, 687]], [[557, 683], [531, 646]], [[489, 781], [502, 776]], [[593, 753], [591, 748]], [[574, 775], [585, 797]], [[469, 687], [450, 673]]].map(line=>line.map(p=>p.join(',')).join(' '));\nfunction tree(x,y,h=9){trees.push({x,y,h:h*(.84+rand()*.28),color:['#708d60','#7e955e','#83996d','#a2965d','#65876c','#a6aa73'][Math.floor(rand()*6)]})}\nfunction occupied(x,y){return blocks.some(o=>{const a=o.a*Math.PI/180,u=(x-o.x)*Math.cos(a)+(y-o.y)*Math.sin(a),v=-(x-o.x)*Math.sin(a)+(y-o.y)*Math.cos(a);return Math.abs(u)<o.w/2+2&&Math.abs(v)<o.d/2+2})}\nfor(let i=0;i<95;i++){const x=466+rand()*119,y=657+rand()*147;if(x>465+(y-690)*.27&&x<534+(y-655)*.57&&y>693-(x-466)*.65&&y<788+(x-500)*.45&&!occupied(x,y))tree(x,y,7+rand()*4)}\nfor(let y=285;y<943;y+=16)tree(98,y,8);\nfor(let i=0;i<115;i++){let x=107+rand()*295,y=360+rand()*322;if(y>285+.72*(x-85)&&y<693-.69*Math.max(0,x-296)&&!occupied(x,y))tree(x,y,8)}\nfor(let i=0;i<16;i++)tree(363+i*12,961+i*.06,8);\nfor(let i=0;i<8;i++){tree(435+i*19,849+i*10,7);tree(451+i*12,654-i*8.5,7)}\nconst promenade=poly('154,600 152,628 151,657 150,690 140,715 104,716 101,749 101,777 150,778');\nconst retailPlazas=[poly('105,754 204,750 205,792 106,791'),poly('125,623 178,623 181,641 150,659 124,652')];\nconst quietGarden=poly('338,659 362,641 383,654 380,676 364,665 347,675');\nfor(let i=trees.length-1;i>=0;i--){\n const {x,y}=trees[i];\n if(retailPlazas.some(pts=>inside(x,y,pts))||((y>595&&y<701)&&Math.abs(x-140)<12))trees.splice(i,1);\n}\nfor(const [x,y] of [[346,661],[353,655],[360,650],[368,652],[375,656],[377,665],[373,672],[355,668],[362,661],[192,763],[197,782],[126,783],[125,758]])if(!occupied(x,y))tree(x,y,8);\nconst roadSegments=[...localRoads,...streets.map(s=>s[1]),entries[4][2]].flatMap(s=>{\n const points=poly(s);return points.slice(1).map(([x,y],i)=>[...points[i],x,y]);\n});\nfor(let i=trees.length-1;i>=0;i--){\n const {x,y}=trees[i];\n if(roadSegments.some(([a,b,c,d])=>{\n  const dx=c-a,dy=d-b,at=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));\n  return Math.hypot(x-a-at*dx,y-b-at*dy)<7;\n }))trees.splice(i,1);\n}\nfor(let i=0;i<streets.length;i++)streets[i][1]=([[[84, 186], [84, 254], [84, 351], [84, 430], [84, 494], [85, 585], [85, 708], [85, 847], [86, 952]], [[84, 254], [206, 341], [510, 550]], [[510, 550], [654, 754], [777, 920]], [[84, 186], [371, 343], [420, 420], [510, 550]], [[86, 952], [214, 932], [296, 901], [430, 839], [466, 839], [505, 861], [619, 941], [649, 963], [672, 978]], [[616, 1010], [672, 978], [777, 920]]])[i].map(p=>p.join(',')).join(' ');\nconst ground=document.createElement('canvas');ground.width=1850;ground.height=2300;const gg=ground.getContext('2d');gg.scale(2,2);gg.translate(33,0);\ngg.fillStyle='#e4eae7';gg.fillRect(-33,0,925,1150);\nfor(let i=0;i<17000;i++){gg.fillStyle=i%2?'#b4c0a538':'#f8faed59';gg.fillRect(rand()*925-33,rand()*1150,.65,.65)}\nshape('35,0 73,0 72,1150 47,1150','#8fb4ae');shape('27,0 33,0 45,1150 39,1150','#c0bca6');\nfor(const [pts,col,edge] of groundShapes){lines(gg,pts);gg.fillStyle=col;gg.fill();if(edge){gg.strokeStyle=edge;gg.stroke()}}\nfor(let i=0;i<100;i++){let y=rand()*1150;road(gg,[[44+rand()*10,y],[59+rand()*8,y-1]],.6,'#c5dad0')}\nfor(let i=0;i<3100;i++){\n const x=91+rand()*654,y=255+rand()*718;\n if(!groundShapes.slice(0,-2).some(([pts])=>inside(x,y,pts))||occupied(x,y))continue;\n gg.fillStyle=i%3?'#f7fbfa85':'#ffffffbb';\n gg.beginPath();gg.ellipse(x,y,2+rand()*6,1+rand()*2.8,rand()*3,0,7);gg.fill();\n}\nfor(const s of localRoads){\n const pts=poly(s);road(gg,pts,9,'#f3f5f0');road(gg,pts,5.5,'#afb1af');\n}\nfor(const [,s] of streets){\n const pts=poly(s);road(gg,pts,16,'#f8faf5');road(gg,pts,11,'#79888e');\n gg.save();gg.setLineDash([5,5]);road(gg,pts,.55,'#f0eee0');gg.restore();\n}\nroad(gg,poly(entries[4][2]),3,'#bda98a');\nfor(const s of paths)road(gg,poly(s),paths.indexOf(s)<6?3.1:1.55,'#e9d9b9');\nlines(gg,quietGarden);gg.fillStyle='#a0b097';gg.fill();\nroad(gg,poly('344,667 358,659 372,658 376,666'),2.5,'#dfd7c1');\nfor(const points of retailPlazas){\n lines(gg,points);gg.fillStyle='#bcb0a1';gg.fill();\n gg.save();gg.clip();\n for(let y=620;y<798;y+=4)road(gg,[[105,y],[205,y]],.23,'#eee4d7');\n for(let x=106;x<205;x+=5)road(gg,[[x,620],[x,798]],.21,'#d5cabe');\n gg.restore();\n}\nroad(gg,promenade,6,'#c0b19e');road(gg,promenade,3.5,'#e0cdb2');\nfor(let y=700;y<713;y+=2.6)road(gg,[[136,y],[144,y]],.95,'#eef0e4');\nfor(const [x,y] of [[130,767],[137,766],[154,765],[161,769],[138,777],[164,783],[175,770],[180,776],[145,640],[153,638],[159,633]]){\n gg.fillStyle='#6d675c';gg.beginPath();gg.arc(x+.8,y+1,1.6,0,Math.PI*2);gg.fill();\n gg.fillStyle=(x+y)%2?'#c28a65':'#987b65';gg.beginPath();gg.arc(x,y,1.3,0,Math.PI*2);gg.fill();\n}\n\nfor(const [x,y,w,h,a] of [[313,381,70,20,36],[242,331,39,18,33],[477,915,44,27,22]]){gg.save();gg.translate(x,y);gg.rotate(a*Math.PI/180);gg.fillStyle='#678775';gg.fillRect(-w/2,-h/2,w,h);gg.strokeStyle='#e2e5ce';gg.lineWidth=.85;gg.strokeRect(-w/2+2,-h/2+2,w-4,h-4);road(gg,[[0,-h/2],[0,h/2]],.7,'#dde4cb');gg.beginPath();gg.arc(0,0,h*.20,0,7);gg.stroke();gg.restore()}\nfunction lot(x,y,w,d,a){gg.save();gg.translate(x,y);gg.rotate(a*Math.PI/180);gg.fillStyle='#999e91';gg.fillRect(-w/2,-d/2,w,d);for(let i=-w/2+1;i<w/2-4;i+=6){road(gg,[[i,-d/2+1],[i,-d/2+8]],.55,'#e9e6d6');if(rand()<.73){gg.fillStyle=['#4e6769','#be795b','#d5cfc0','#737776'][Math.floor(rand()*4)];gg.fillRect(i+1,-d/2+2,3.7,6)}}gg.restore()}\n// Parking and ramp share the same orientation as both adjoining buildings.\ngg.save();\ngg.translate(towerBase.x,towerBase.y);\ngg.rotate(towerBase.a*Math.PI/180);\ngg.fillStyle='#8c9495';\ngg.fillRect(-78,21.5,121,54);\ngg.strokeStyle='#e0e5df';\ngg.lineWidth=.7;\ngg.strokeRect(-78,21.5,121,54);\nfor(const side of [1,2]){\n for(let i=0;i<19;i++){\n  const x=-75+i*6.2, nearTower=side===1;\n  if(nearTower && x>-22 && x<-2)continue;\n  const top=nearTower?22.5:63.5;\n  road(gg,[[x,top],[x,top+10]],.65,'#edede4');\n  if(rand()<.70){\n   gg.fillStyle=['#4e6769','#be795b','#d5cfc0','#737776'][i%4];\n   gg.fillRect(x+1,top+1,3.8,8);\n  }\n }\n}\ngg.fillStyle='#a2a8a7';gg.fillRect(-78,40,121,15);\nconst slope=gg.createLinearGradient(0,22,0,47);\nslope.addColorStop(0,'#222c2e');slope.addColorStop(1,'#879295');\ngg.fillStyle=slope;gg.fillRect(-16.5,21,12,27);\nfor(const x of [-17,-4]){\n road(gg,[[x,22],[x,46]],1.05,'#e0cda3');\n}\nroad(gg,[[-10.5,44],[-10.5,29]],.55,'#eadfba');\nroad(gg,[[-12.5,32],[-10.5,29],[-8.5,32]],.55,'#eadfba');\ngg.restore();\nconst pavedCourtyard=[courtyardLoop,courtyardAccess];\nfor(const lane of pavedCourtyard){\n const pts=poly(lane);\n road(gg,pts,8.6,'#eee9dd');\n road(gg,pts,6.7,'#939d9a');\n}\ngg.save();\ngg.translate(towerBase.x,towerBase.y);\ngg.rotate(towerBase.a*Math.PI/180);\nfor(const [u,v,w,d] of [[-116,-175,10,18],[-40,-223,21,10],[12,-133,10,19]]){\n gg.fillStyle='#939d9a';gg.fillRect(u,v,w,d);\n gg.strokeStyle='#e9e3cc';gg.lineWidth=.52;gg.strokeRect(u+.3,v+.3,w-.6,d-.6);\n}\ngg.restore();\n\nconst pads=[]\nfunction pad(x,y,w,d,a=0,col='#b0b4ae'){\n const corners=rect(x,y,w,d,a);pads.push(corners);lines(gg,corners);gg.fillStyle=col;gg.fill()\n}\nfunction stripe(x,y,w,d,a,color){let points=rect(x,y,w,d,a);lines(gg,points);gg.fillStyle=color;gg.fill()}\nfunction crossing(x,y,a,len=14){\n for(let u=-4;u<=4;u+=2){let [px,py]=at({x,y,a},u,0);stripe(px,py,1,len,a,'#f3efe1')}\n}\nfunction bays(x,y,w,a=0){\n pad(x,y,w,11,a);lot(x,y,w,11,a);\n}\npad(349,731,42,13,-24,'#aaa9a1')\nfor(let u=-12;u<=12;u+=6){let [x,y]=at({x:349,y:731,a:-24},u,0);stripe(x,y,.5,10,-24,'#eee4c9')}\npad(317,809,16,30,0,'#a5a9a8')\nfor(let y of [801,815]){\n stripe(320,y,8,12,0,'#eef0e6')\n stripe(320,y-3,6,3,0,'#77929a')\n stripe(320,y+1,4,1.3,0,'#b55249')\n stripe(320,y+1,1.3,4,0,'#b55249')\n}\nroad(gg,[[326,806],[344,798]],3,'#dcdacb')\npad(368,938,15,12,32)\npad(497,954,22,12,0)\nfor(let line of ['354,945 322,910 420,865 464,859 558,909 581,938 560,960 512,960','362,955 403,961 454,963 465,963']){\n road(gg,poly(line),1.2,'#536560')\n for(let [x,y] of poly(line))stripe(x,y,2,2,0,'#45514d')\n}\nroad(gg,poly('355,948 376,932'),2.6,'#e7e0ca')\nroad(gg,poly('477,960 485,934'),2.6,'#e7e0ca')\ncrossing(351,876,-25);crossing(473,843,30);crossing(606,932,35);crossing(294,762,90,9)\nbays(175,836,60,0)\nbays(320,761,18,0)\nbays(282,603,18,180)\nbays(128,472,23,90)\nbays(395,974,53,4)\nbays(689,929,43,-17)\nbays(240,852,27,0)\npad(272,882,13,35,0)\nfor(let [x,y] of [[266,871],[266,890]]){stripe(x+5,y,8,14,0,'#c7c9c4');stripe(x+5,y,5,1.5,0,'#69838a')}\nfor(let [x,y] of [[112,501],[229,686],[269,860],[316,594],[359,966]]){\n pad(x,y,11,5,0,'#7e877e');for(let i=-1;i<=1;i++)stripe(x+3.3*i,y,2.7,3,0,i===0?'#5c7975':'#3e5a56')\n}\nfor(let [x,y] of [[148,789],[215,544],[397,944],[491,941],[314,556]]){\n for(let i=0;i<5;i++)stripe(x+i*1.6,y,.66,3,20,'#566866')\n}\nfor(let [x,y,a] of [[507,735,0],[511,727,0],[528,700,25],[545,704,30],[157,766,0],[471,939,20],[215,549,90]]){\n stripe(x,y,6,1.8,a,'#805d42');stripe(x,y,5,.55,a,'#cc9a68')\n}\nfunction playground(x,y){\n pad(x,y,24,16,0,'#ad9878')\n stripe(x-5,y,8,8,0,'#e0c782');stripe(x-5,y,6,6,0,'#f2db9e')\n stripe(x+5,y,7,9,0,'#718f85');stripe(x+5,y,4,7,0,'#b36448')\n stripe(x+5,y+4,3,5,0,'#d9b056')\n}\nplayground(516,686);playground(334,589)\nfor(let i=trees.length-1;i>=0;i--){\n const t=trees[i]\n if(pads.some(p=>inside(t.x,t.y,p))||paths.some(p=>clearance(t.x,t.y,poly(p))<2.5))trees.splice(i,1)\n}\n\n\n\n\n\nfor(const o of blocks.filter(o=>!o.base)){const pts=o.pts.map(([x,y])=>[x+o.h*.32,y+o.h*.42]);lines(gg,[o.pts[0],o.pts[1],...pts.slice(1),pts[0],o.pts[3]]);gg.fillStyle='#5368492b';gg.fill()}\nfor(const t of trees){gg.beginPath();gg.ellipse(t.x+2,t.y+2,t.h*.64,t.h*.32,.45,0,7);gg.fillStyle='#50684832';gg.fill()}\n\nplaces[sport].name='Северные корпуса';places[sport].desc='Предложение для северной части района. Обычное жильё, небольшой спортивный двор и бывший заводской клуб.';places[sport].x=284;places[sport].y=348;\nbuildingRows(sport,[[215,290,33,14,3,32,'cream','home'],[252,314,35,15,4,32,'brick','home'],[298,341,41,16,4,32,'ochre','home'],[344,369,39,15,5,32,'brick','home'],[382,402,29,17,3,42,'cream','home']]);\nconst silo=[];function cylinder(id,x,y,r,base,h,count,col,cap,topR=r){silo.push({id,x,y,r,base,h,count,col,cap,topR})}\ncylinder(bath,185,528,26,0,17,12,'#ac6951','#71837c');cylinder(bath,185,528,27,17,8,12,'#70857f','#a9b7a8',8);\nfor(const [id,x,y,h] of [[boiler,232,577,43],[boiler,242,569,35],[loft,333,461,37]]){cylinder(id,x,y,3.8,0,h,12,'#a76149','#734636',2.75);cylinder(id,x,y,3.4,h-2,2.6,12,'#b68460','#503e32')}\ncylinder(metro,625,980,10,10.2,5.5,12,'#8b9b88','#6d8375',8);cylinder(metro,625,980,6,15.7,3,12,'#839785','#748d7a',1.8);\nfor(const [x,y] of [[626,989],[658,888]])sprites.push({x,y,h:7,id:x===626?metro:parking,type:x===626?'M':'P'});\nconst rail=place('Галерея между цехами','Крытая переходная галерея связывает северные мастерские. Внизу сохранён проход во двор.',340,491);\nlet gallery=b(rail,340,491,31,7,1,32,'glass','gallery','flat');gallery.base=8;gallery.h=5;\nconst texcache=new Map();function texture(o,width,side,nightMode=false){let key=[nightMode,o.style,o.mat,Math.round(width),o.fl,Math.round(o.h),side%2].join('|');if(texcache.has(key))return texcache.get(key);\nconst c=document.createElement('canvas'),sc=4;c.width=Math.max(12,Math.round(width*sc));c.height=Math.max(12,Math.round(o.h*sc));const g=c.getContext('2d');\nif(!nightMode)c.nightTexture=()=>texture(o,width,side,true);\ng.scale(sc,sc);\ng.fillStyle=nightMode?tinted(colors[o.mat],.46):colors[o.mat];g.fillRect(0,0,width,o.h);\nif(!['glass','white'].includes(o.mat)){g.lineWidth=.11;g.strokeStyle=nightMode?'#c7a38132':'#f0d2a45e';g.beginPath();for(let y=0,k=0;y<o.h;y+=.85,k++){g.moveTo(0,y);g.lineTo(width,y);for(let x=(k%2)*1.1;x<width;x+=2.2){g.moveTo(x,y);g.lineTo(x,y+.85)}}g.stroke()}\nif(o.style==='office'){\n const levels=o.fl,step=o.h/levels,columns=Math.max(2,Math.round(width/4.6)),bay=width/columns;\n const glass=o.mat==='glass', sign=['#a8644d','#55766f','#ad8354'];\n for(let row=0;row<levels;row++){\n  const bottom=row===levels-1,y=row*step;\n  g.fillStyle=nightMode?'#293542':glass?'#405b60':'#634c43';\n  g.fillRect(.4,y+.55,width-.8,step-(bottom?.55:1.05));\n  for(let col=0;col<columns;col++){\n   const x=col*bay, lit=(row*11+col*7+side)%9<3;\n   g.fillStyle=nightMode?(lit?'#ffe0a1':bottom?'#a67f59':'#41566a'):lit?'#d2b185':(col+row)%3===0?'#729498':'#507478';\n   g.fillRect(x+.36,y+.72,bay-.66,step-(bottom?.86:1.31));\n   g.fillStyle=nightMode&&lit?'#ffeab781':'#b4ceca61';\n   g.fillRect(x+.39,y+1,bay*.22,step-(bottom?1.18:1.7));\n   if(bottom){\n    g.fillStyle=sign[Math.floor(col/3)%sign.length];g.fillRect(x+.28,y+.5,bay-.38,.75);\n    g.fillStyle='#e8dcc1';g.fillRect(x+.65,y+Math.min(1.9,step*.38),bay-.95,.2);\n   }\n  }\n  g.fillStyle=nightMode?'#53626f':glass?'#94aeb0':'#b79778';g.fillRect(0,y,width,.43);\n }\n g.fillStyle=glass?'#b7cac8':'#d3b197';g.fillRect(0,0,width,.48);\n texcache.set(key,c);return c;\n}\nconst floors=o.style==='tower'?Math.max(1,Math.round(o.h/5)):o.style==='crown'?3:o.fl,step=o.h/floors;\nconst n=Math.max(1,Math.floor(width/(o.style==='garage'||o.style==='fire'?11:o.style==='home'?6:6.6))),bay=width/n;\nfor(let j=0;j<floors;j++)for(let i=0;i<n;i++){let x=(i+.5)*bay,y=j*step+step*.19;let wide=bay*(o.style==='tower'||o.style==='gallery'?.82:.57),h=step*.62;\nconst door=(o.style==='garage'||o.style==='fire')&&j===floors-1,shopfront=['retail','metro','shopfront'].includes(o.style)&&j===floors-1,arched=['mill','retail','metro','fire'].includes(o.style);if(door){wide=bay*.82;h=step*.86;y=j*step+step*.13}if(shopfront){wide=bay*.81;h=step*.78}\ng.fillStyle=door?(o.style==='fire'?'#9b3d2d':'#53645a'):nightMode?((i+j*3+side)%6===0||shopfront?'#ffdb96':'#3a4c62'):((i+j*3)%6===0?'#c1c4a7':(i*3+j)%5===0?'#849c98':'#47636a');\ng.beginPath();g.moveTo(x-wide/2,y+h);g.lineTo(x-wide/2,y+ (arched?.8:0));if(arched)g.quadraticCurveTo(x,y-1.2,x+wide/2,y+.8);else g.lineTo(x+wide/2,y);g.lineTo(x+wide/2,y+h);g.closePath();g.fill();\ng.lineWidth=.22;g.strokeStyle='#d5bc96';g.stroke();if(door){g.strokeStyle='#373e3960';for(let k=1;k<6;k++)g.strokeRect(x-wide/2,y+h*k/6,wide,.08)}else{g.fillStyle='#c8c3ab';g.fillRect(x-.12,y+.3,.24,h-.3);g.fillRect(x-wide/2,y+h*.42,wide,.2)}\nif(o.style==='shopfront'&&j===floors-1){\n const awning=['#a85444','#3f7269','#b28250','#794f55'][(Math.floor(i/2)+side)%4];\n g.fillStyle=awning;g.fillRect(x-wide*.53,y-.44,wide*1.06,.85);\n g.fillStyle='#f3dfb3';g.fillRect(x-wide*.36,y-.19,wide*.72,.17);\n g.fillStyle='#d8b78b';g.fillRect(x-wide*.43,y+h*.63,wide*.86,h*.28);\n}\nif(o.style==='home'&&j>0&&(i+j)%3===0){g.fillStyle='#71796a';g.fillRect(x-wide*.62,y+h*.7,wide*1.24,.85)}}\ng.fillStyle='#614e3d70';g.fillRect(0,o.h-.65,width,.65);g.fillStyle='#d0b999';g.fillRect(0,0,width,.45);\nif(o.style==='hospital'&&width>40){g.fillStyle='#e7dfc9';g.fillRect(width/2-2,1,4,4);g.fillStyle='#a64e3e';g.fillRect(width/2-.5,1.5,1,3);g.fillRect(width/2-1.5,2.5,3,1)}\ntexcache.set(key,c);return c}\nconst entities=[];function entity(id,x,y){const e={id,x,y,faces:[],height:0};entities.push(e);return e}\nfunction face(e,pts,col,tex=null){e.faces.push({pts,col,tex});e.height=Math.max(e.height,...pts.map(p=>p[2]))}\nfunction tinted(hex,v){const a=parseInt(hex.slice(1),16);return 'rgb('+[a>>16,(a>>8)&255,a&255].map(k=>Math.max(0,Math.min(255,Math.round(k*v)))).join(',')+')'}\n// Each housing wing has its own address; the connecting bays form one continuous courtyard facade.\nconst housing=id=>blocks.filter(o=>o.id===id);\nconst [eastA,eastB,eastC]=housing(h4);\nconst [westD,westE,westF]=housing(h5);\nconst [northA,northB,northC]=housing(h6);\nconst [westB,westC,westA]=housing(h7);\neastC.portal=true;\nconst links=[\n  [westA,westB],[westB,westC],[westC,westD],[westD,westE],[westE,westF],\n  [westA,northA],[northA,northB],[northB,northC],[northC,eastA],[eastA,eastB],[eastB,eastC],\n];\n\nfunction parapet(e,point,w,d,z,height,brick){\n const outer=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];\n const inner=outer.map(([x,y])=>[x-Math.sign(x)*.75,y-Math.sign(y)*.75]);\n for(let i=0;i<4;i++){\n  const j=(i+1)%4,a=outer[i],b=outer[j],c=inner[j],d=inner[i];\n  face(e,[point(...a,z),point(...b,z),point(...b,z+height),point(...a,z+height)],brick);\n  face(e,[point(...a,z+height),point(...b,z+height),point(...c,z+height),point(...d,z+height)],'#d5ded9');\n  face(e,[point(...d,z),point(...c,z),point(...c,z+height),point(...d,z+height)],'#7d7770');\n }\n}\nfunction edgeDistance(o,x,y){\n const a=o.a*Math.PI/180, along=x*Math.cos(a)+y*Math.sin(a),across=-x*Math.sin(a)+y*Math.cos(a);\n return Math.min(o.w/2/Math.max(.0001,Math.abs(along)),o.d/2/Math.max(.0001,Math.abs(across)));\n}\nfunction connectWing(a,b){\n const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;\n const endA=edgeDistance(a,ux,uy),endB=edgeDistance(b,ux,uy);\n // Extend into the neighbouring buildings so the passage has no exposed seams.\n const first=endA-6.5,last=len-endB+6.5,width=last-first;\n const halfDepth=Math.min(a.d,b.d)*.48,mid=(first+last)/2;\n const top=Math.min(a.h,b.h);\n const opening=Math.min(5,width*.30);\n const spring=3.2,rise=2.4;\n const p=(x,y,z)=>[a.x+(mid+x)*ux-y*uy,a.y+(mid+x)*uy+y*ux,z];\n const e=entity(a.id,...p(0,0,0).slice(0,2));\n const brick=colors[a.mat], stone='#c7af92',dark='#746050';\n const left=-width/2,right=width/2,front=-halfDepth,back=halfDepth;\n const archPoints=Array.from({length:13},(_,i)=>{\n  const angle=Math.PI*(1-i/12);\n  return [opening*Math.cos(angle),spring+rise*Math.sin(angle)];\n });\n const outline=[[left,0],[-opening,0],...archPoints,[opening,0],[right,0]];\n for(const y of [front,back]){\n  for(let i=1;i<outline.length;i++){\n   const [x0,z0]=outline[i-1],[x1,z1]=outline[i];\n   if(Math.abs(x1-x0)<.001)continue;\n   face(e,[p(x0,y,z0),p(x1,y,z1),p(x1,y,top),p(x0,y,top)],tinted(brick,y===front?.91:1.05));\n  }\n  for(let i=1;i<archPoints.length;i++){\n   const [x0,z0]=archPoints[i-1],[x1,z1]=archPoints[i];\n   const outer=(x,z)=>p(x*1.16,y+Math.sign(y)*.06,spring+(z-spring)*1.19+.38);\n   face(e,[p(x0,y+Math.sign(y)*.06,z0),p(x1,y+Math.sign(y)*.06,z1),outer(x1,z1),outer(x0,z0)],i%2===0?stone:'#bba488');\n  }\n  const frontOffset=y+Math.sign(y)*.1;\n  const windowCols=Math.max(1,Math.floor(width/6));\n  for(let floor=1;floor<Math.round(top/5.1);floor++){\n   const z=floor*5.1+1.15;\n   for(let col=0;col<windowCols;col++){\n    const x=left+(col+.5)*width/windowCols;\n    face(e,[p(x-1.25,frontOffset,z),p(x+1.25,frontOffset,z),p(x+1.25,frontOffset,z+2.25),p(x-1.25,frontOffset,z+2.25)],'#48646b');\n    face(e,[p(x-1.55,frontOffset,z-.25),p(x+1.55,frontOffset,z-.25),p(x+1.55,frontOffset,z),p(x-1.55,frontOffset,z)],stone);\n   }\n  }\n  face(e,[p(left,y,top-.9),p(right,y,top-.9),p(right,y,top-.55),p(left,y,top-.55)],stone);\n }\n for(let i=1;i<archPoints.length;i++){\n  const [x0,z0]=archPoints[i-1],[x1,z1]=archPoints[i];\n  face(e,[p(x0,front,z0),p(x1,front,z1),p(x1,back,z1),p(x0,back,z0)],i%2===0?dark:'#806b5a');\n }\n for(const x of [-opening,opening])face(e,[p(x,front,0),p(x,back,0),p(x,back,spring),p(x,front,spring)],dark);\n face(e,[p(left,front,top),p(right,front,top),p(right,back,top),p(left,back,top)],'#e2eae6');\n parapet(e,p,width,halfDepth*2,top,.9,brick);\n}\nfunction towerCornerPortal(e,o){\n const pt=(u,v,z)=>[...at(o,u,v),z];\n const center=10, halfWidth=7, spring=4.6, rise=3.4, cutHeight=9;\n const sides=[-o.d/2,o.d/2];\n const curve=Array.from({length:17},(_,i)=>{\n  const a=Math.PI*(1-i/16);return [center+halfWidth*Math.cos(a),spring+rise*Math.sin(a)];\n });\n const panels=[[-o.w/2,0],[center-halfWidth,0],...curve,[center+halfWidth,0],[o.w/2,0]];\n for(const side of sides){\n  for(let i=1;i<panels.length;i++){\n   const [x,z]=panels[i-1],[nx,nz]=panels[i];\n   if(nx-x<.001)continue;\n   face(e,[pt(x,side,z),pt(nx,side,nz),pt(nx,side,cutHeight),pt(x,side,cutHeight)],side<0?'#bdb094':'#cab99b');\n  }\n  const edge=side+Math.sign(side)*.08;\n  for(let i=1;i<curve.length;i++){\n   const [x,z]=curve[i-1],[nx,nz]=curve[i];\n   const rim=(x,z)=>pt(center+(x-center)*1.12,edge,spring+(z-spring)*1.12+.32);\n   face(e,[pt(x,edge,z),pt(nx,edge,nz),rim(nx,nz),rim(x,z)],i%2?'#ab987e':'#ad9c81');\n  }\n }\n const inside=[[center-halfWidth,0],...curve,[center+halfWidth,0]];\n for(let i=1;i<inside.length;i++){\n  const [x,z]=inside[i-1],[nx,nz]=inside[i];\n  face(e,[pt(x,sides[0],z),pt(nx,sides[0],nz),pt(nx,sides[1],nz),pt(x,sides[1],z)],'#82735f');\n }\n}\nfunction roadTrim(e,point,left,right,bottom,top,color){\n face(e,[point(left,bottom),point(right,bottom),point(right,top),point(left,top)].map(([x,y,z])=>{\n  const [dx,dy]=at({x:0,y:0,a:-35},0,.08);\n  return [x+dx,y+dy,z];\n }),color);\n}\nfor(const o of blocks){let e=entity(o.id,o.x,o.y),base=o.base||0,top=base+o.h;const lo=o.pts.map(p=>[...p,base]),hi=o.pts.map(p=>[...p,top]);for(let i=0;i<4;i++){\n const j=(i+1)%4,dx=hi[j][0]-hi[i][0],dy=hi[j][1]-hi[i][1],len=Math.hypot(dx,dy);\n if(o.ramp&&i===2){\n  const onWall=(u,z)=>[...at(o,u,o.d/2),z];\n  const panel=(left,right,bottom,top)=>face(e,[onWall(right,top),onWall(left,top),onWall(left,bottom),onWall(right,bottom)],.11,texture({...o,h:top-bottom,fl:1},right-left,i));\n  const half=o.w/2,lip=6,ceiling=4.2;\n  panel(-half,-lip,0,ceiling);\n  panel(lip,half,0,ceiling);\n  panel(-half,half,ceiling,o.h);\n  const stone='#c0ad90';\n  for(const u of [-lip,lip]){\n   face(e,[onWall(u,0),onWall(u,ceiling),[...at(o,u,o.d/2-2.8),ceiling],[...at(o,u,o.d/2-2.8),0]],'#74695a');\n   roadTrim(e,onWall,u-.28,u+.28,0,ceiling,stone);\n  }\n  roadTrim(e,onWall,-lip-.28,lip+.28,ceiling,ceiling+.45,stone);\n  continue;\n }\n const sill=o.portal&&i%2===0?9:0;\n const wall=sill?{...o,h:o.h-sill,fl:2}:o;\n const bottom=k=>[lo[k][0],lo[k][1],lo[k][2]+sill];\n face(e,[hi[i],hi[j],bottom(j),bottom(i)],.05+.19*((dy-dx)/len+1.414)/2.828,texture(wall,len,i));\n}\nif(o.portal)towerCornerPortal(e,o);\nconst roof=['glass','white','green'].includes(o.mat)?'#80938a':o.style==='home'?'#7e8980':'#75847f';const pt=(u,v,z)=>[...at(o,u,v),z];if(o.roof==='gable'||o.roof==='hip'){const r=top+Math.min(5,o.d*.18),inset=o.roof==='hip'?o.w*.19:0,L=pt(-o.w/2+inset,0,r),R=pt(o.w/2-inset,0,r);face(e,[hi[0],hi[1],R,L],tinted(roof,.90));face(e,[hi[2],hi[3],L,R],'#e0e9e5');face(e,[hi[1],hi[2],R],colors[o.mat]);face(e,[hi[3],hi[0],L],colors[o.mat]);\nfor(let k=-o.w/2+4;k<o.w/2-3;k+=5){if(Math.abs(k)>o.w/2-inset)continue;const v=o.d*.28;face(e,[pt(k,v,r-(r-top)*.56+.03),pt(k+.25,v,r-(r-top)*.56+.03),pt(k+.25,0,r+.03),pt(k,0,r+.03)],'#a1aaa0')}}\nelse if(o.roof==='saw'){const n=Math.max(3,Math.round(o.w/10));for(let k=0;k<n;k++){let u=o.w*(k/n-.5),end=u+o.w/n,r=top+3.6;\nface(e,[pt(u,-o.d/2,top),pt(end,-o.d/2,r),pt(end,o.d/2,r),pt(u,o.d/2,top)],'#dce7e4');face(e,[pt(end,-o.d/2,top),pt(end,-o.d/2,r),pt(end,o.d/2,r),pt(end,o.d/2,top)],'#577c80');face(e,[pt(u,o.d/2,top),pt(end,o.d/2,top),pt(end,o.d/2,r)],colors[o.mat])}}\nelse{face(e,hi,roof);if(['home','office'].includes(o.style))parapet(e,pt,o.w,o.d,top,.9,colors[o.mat]);face(e,rect(o.x,o.y,o.w*.89,o.d*.81,o.a).map(p=>[...p,top+.03]),'#e3ece9');if(o.w>25&&o.id!==tower){for(let k=-o.w*.3;k<o.w*.36;k+=10)face(e,[pt(k,-2,top+.1),pt(k+5,-2,top+.1),pt(k+5,1.5,top+.1),pt(k,1.5,top+.1)],'#adc4bb')}}\n}\nfor(const [a,b] of links)connectWing(a,b);\nconst gateModel=entity(gate,...gateCenter);\nfunction gatePart(u0,u1,v0,v1,z0,z1,color){\n const loop=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];\n const points=z=>loop.map(([u,v])=>[...at(towerBase,u-87,v+6),z]);\n const bottom=points(z0),top=points(z1);\n for(let i=0;i<4;i++){\n  const j=(i+1)%4;\n  face(gateModel,[bottom[i],bottom[j],top[j],top[i]],color);\n }\n face(gateModel,top,color);\n}\ngatePart(-4.8,-3.8,-.65,.65,0,2.5,'#586460');\ngatePart(3.65,4.45,-.45,.45,0,2.05,'#586460');\nfor(let i=0;i<8;i++){\n const u=-4+i;\n gatePart(u,u+1,-.25,.25,2.0,2.38,i%2===0?'#bc463c':'#f2efe6');\n}\n\nfor(const [i,[x,y]] of [[145,755],[152,757],[145,769],[151,777],[170,783],[173,778],[132,784],[102,741],[141,694],[147,640],[153,644],[155,607]].entries()){\n const e=entity(trade,x,y),coat=['#925944','#3b5053','#aa8659','#4d655e'][i%4];\n const ring=rect(x,y,.66,.5,15*i);\n for(let side=0;side<4;side++){\n  const a=ring[side],b=ring[(side+1)%4];\n  face(e,[[...a,.55],[...b,.55],[...b,1.75],[...a,1.75]],coat);\n }\n face(e,rect(x,y,.4,.39).map(q=>[...q,2.06]),'#c3a28d');\n}\n\nfor(const o of silo){let e=entity(o.id,o.x,o.y);let ring=(r,z)=>Array.from({length:o.count},(_,i)=>[o.x+r*Math.cos(i*2*Math.PI/o.count),o.y+r*Math.sin(i*2*Math.PI/o.count),z]);let low=ring(o.r,o.base),hi=ring(o.topR,o.base+o.h);for(let i=0;i<o.count;i++){let j=(i+1)%o.count;face(e,[low[i],low[j],hi[j],hi[i]],tinted(o.col,.94+.15*Math.cos(i*2*Math.PI/o.count+2)))}face(e,hi,o.cap)}\n\nlet W,H,scale,cam={x:398,y:589,az:-.18,el:.89,zoom:1},selected=-1,showLabels=true,showRoads=false,night=false,route=-1,queued=false;\nlet C,S,T,U,ox,oy;const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));\nfunction camera(){C=Math.cos(cam.az);S=Math.sin(cam.az);T=Math.sin(cam.el);U=Math.cos(cam.el);scale=Math.max(.12,Math.min((W-28)/800,(H-(W<700?150:95))/608))*cam.zoom;ox=W*.5;oy=H*(W<700?.50:.52)}\nfunction project(x,y,z=0){let dx=x-cam.x,dy=y-cam.y;return [ox+scale*(dx*C-dy*S),oy+scale*((dx*S+dy*C)*T-z*U)]}\nfunction depth(x,y,z=0){return (x*S+y*C)*U+z*T}\nfunction texface(face,pts){let [a,b,,d]=pts,t=night?face.tex.nightTexture():face.tex;ctx.save();lines(ctx,pts);ctx.clip();ctx.transform((b[0]-a[0])/t.width,(b[1]-a[1])/t.width,(d[0]-a[0])/t.height,(d[1]-a[1])/t.height,a[0],a[1]);ctx.drawImage(t,0,0);ctx.fillStyle='rgba(35,44,41,'+face.col+')';ctx.fillRect(0,0,t.width,t.height);ctx.restore()}\nfunction drawTree(t){const [x,y]=project(t.x,t.y),[tx,ty]=project(t.x,t.y,t.h*.7);let r=t.h*scale*.52;\nctx.strokeStyle='#756b53';ctx.lineWidth=Math.max(.55,scale*.85);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();\nctx.beginPath();ctx.ellipse(tx,ty,r,r*(.82+.22*U),0,0,7);ctx.fillStyle=night?'#324b47':t.color;ctx.fill();ctx.beginPath();ctx.ellipse(tx-r*.2,ty-r*.23,r*.64,r*.58,0,0,7);ctx.fillStyle=night?'#a8b99b1c':'#d8dfa32c';ctx.fill()}\nfunction drawSign(s){const [x,y]=project(s.x,s.y,s.h),[bx,by]=project(s.x,s.y);ctx.strokeStyle='#47564c';ctx.lineWidth=1.5*scale;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(bx,by);ctx.stroke();const size=Math.max(6,8*scale);ctx.fillStyle=s.type==='M'?'#377e52':'#446e7c';ctx.fillRect(x-size*.65,y-size,size*1.3,size*1.2);ctx.fillStyle='white';ctx.font='bold '+size+'px Arial';ctx.textAlign='center';ctx.fillText(s.type,x,y)}\nfunction label(id,used){let p=places[id],nearest=p.nearest??=entities.filter(e=>e.id===id).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0],ht=id===tower?82:nearest&&Math.hypot(nearest.x-p.x,nearest.y-p.y)<43?nearest.height:4;\nlet [x,y]=project(p.x,p.y,ht);y-=9;ctx.font=(id===selected?'600 ':'500 ')+'12px system-ui';const w=ctx.measureText(p.name).width+16,h=23;let box=[x-w/2,y-h,x+w/2,y];if(x<0||x>W||y<24||y>H)return;if(used.some(z=>box[0]<z[2]+4&&box[2]>z[0]-4&&box[1]<z[3]+2&&box[3]>z[1]-2))return;used.push(box);markers.push({id,box});\nctx.fillStyle=id===selected?'#a54a33':'#fbfbf3f2';ctx.strokeStyle=id===selected?'#773a28':'#9aa997';ctx.lineWidth=.8;ctx.beginPath();ctx.roundRect(box[0],box[1],w,h,4);ctx.fill();ctx.stroke();ctx.fillStyle=id===selected?'white':'#2d4536';ctx.textAlign='center';ctx.fillText(p.name,x,y-7)}\nconst streetLamps=[\n [475,701],[499,719],[532,713],[553,685],[549,747],[574,774],[519,763],[501,779],[530,800],\n [145,654],[139,688],[107,728],[135,764],[184,775],[141,801],\n [101,433],[98,532],[99,633],[103,849],[333,714],[391,855],\n [514,847],[560,859],[612,853],[645,865],[678,899],[624,962]\n];\nfunction lampGlow(x,y){\n const [sx,sy]=project(x,y),radius=Math.max(2,14*scale);\n ctx.save();ctx.translate(sx,sy);ctx.scale(1,Math.max(.2,T));\n const glow=ctx.createRadialGradient(0,0,0,0,0,radius);\n glow.addColorStop(0,'#ffd49478');glow.addColorStop(.42,'#f8c37c35');glow.addColorStop(1,'#f8c37c00');\n ctx.fillStyle=glow;ctx.fillRect(-radius,-radius,2*radius,2*radius);ctx.restore();\n}\nfunction drawLamp([x,y]){\n const [gx,gy]=project(x,y),[lx,ly]=project(x,y,4.7);\n ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(lx,ly);\n ctx.lineWidth=Math.max(.6,scale*.55);ctx.strokeStyle='#4b555b';ctx.stroke();\n ctx.beginPath();ctx.arc(lx,ly,Math.max(1,scale*.68),0,Math.PI*2);\n ctx.fillStyle='#ffdb9b';ctx.fill();\n}\nfunction makeDepthView(base,build,onFail){\n const canvas=document.createElement('canvas')\n canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'\n const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true,preserveDrawingBuffer:false})\n if(!gl||!gl.getParameter(gl.DEPTH_BITS))return null\n const vs=`#version 300 es\n layout(location=0) in vec3 position;\n layout(location=1) in vec3 colour;\n layout(location=2) in vec2 uv;\n layout(location=3) in vec3 attrs;\n uniform vec4 axes;\n uniform vec4 lens;\n uniform vec2 center;\n uniform vec2 effects;\n out vec3 tint;\n out vec2 tex;\n flat out float kind;\n void main(){\n vec2 d=position.xy-center;\n float f=dot(d,axes.yx);\n float x=d.x*axes.x-d.y*axes.y;\n float y=f*axes.z-position.z*axes.w;\n float depth=f*axes.w+position.z*axes.z;\n gl_Position=vec4(x*lens.x+lens.z,-y*lens.y+lens.w,-depth/4096.,1.);\n tint=colour;\n kind=attrs.x;\n if(kind==2.)tint=mix(vec3(.066,.118,.16),colour,effects.x);\n if(attrs.y==effects.y)tint=mix(tint,vec3(1.,.55,.18),.35);\n tex=uv;\n }`\n const fs=`#version 300 es\n precision highp float;\n in vec3 tint;\n in vec2 tex;\n flat in float kind;\n uniform sampler2D atlas;\n uniform float pitch;\n out vec4 pixel;\n void main(){\n vec3 rgb=tint;\n if(kind==1.)rgb=texture(atlas,tex).rgb*tint;\n pixel=vec4(rgb,1.);\n }`\n function shader(type,source){\n let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s)\n if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))\n return s}\n let program=gl.createProgram()\n gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program)\n if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))\n gl.useProgram(program)\n const loc=name=>gl.getUniformLocation(program,name),axes=loc('axes'),lens=loc('lens'),center=loc('center'),effects=loc('effects')\n gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0)\n const scenes=new Map()\n function create(mode){\n const verts=[],cells=new Map(),W=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE))\n let x=0,y=0,h=0\n function paint(canvas){\n if(cells.has(canvas))return cells.get(canvas)\n let w=canvas.width+4,d=canvas.height+4\n if(x+w>W){x=0;y+=h;h=0}\n const rect=[x+2,y+2,canvas.width,canvas.height]\n x+=w;h=Math.max(h,d);cells.set(canvas,rect);return rect}\n const faces=[]\n build(mode,(points,col,id=-2,texture=null,lit=false)=>{\n let rgb=typeof col==='number'?[1-col*.7,1-col*.7,1-col*.7]:col.startsWith('#')?[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)/255):col.match(/\\d+/g).slice(0,3).map(v=>+v/255)\n if(mode&&!texture)rgb=rgb.map((v,i)=>v*.43+[.045,.082,.13][i])\n faces.push([points,rgb,id,texture?paint(texture):null,lit])})\n let H=Math.max(1,y+h)\n if(H>gl.getParameter(gl.MAX_TEXTURE_SIZE))throw Error('atlas')\n const atlas=document.createElement('canvas');atlas.width=cells.size?W:1;atlas.height=H\n let g=atlas.getContext('2d')\n for(let [t,[u,v,w,d]] of cells){g.drawImage(t,u-2,v-2,w+4,d+4);g.drawImage(t,u,v)}\n gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())\n const tex=gl.getParameter(gl.TEXTURE_BINDING_2D)\n gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas)\n gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)\n gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)\n gl.generateMipmap(gl.TEXTURE_2D)\n for(let [ps,rgb,id,box,lit] of faces){\n for(let j=2;j<ps.length;j++)for(let i of [0,j-1,j]){\n let u=0,v=0\n if(box){u=(box[0]+.5+(i===1||i===2?box[2]-1:0))/W;v=(box[1]+.5+(i>=2?box[3]-1:0))/H}\n verts.push(...ps[i],...rgb,u,v,box?1:lit?2:0,id,0)\n }}\n const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW)\n for(let [i,n,start] of [[0,3,0],[1,3,3],[2,2,6],[3,3,8]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,44,start*4)}\n return {vao,tex,count:verts.length/11}\n }\n canvas.addEventListener('webglcontextlost',()=>{canvas.remove();onFail()})\n base.after(canvas)\n return function(mode,w,h,k,c,s,t,u,x,y,ox,oy,dpr,power=1,selected=-1){\n try{\n if(!scenes.has(mode))scenes.set(mode,create(mode))\n let scene=scenes.get(mode)\n let width=Math.round(w*dpr),height=Math.round(h*dpr)\n if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}\n gl.viewport(0,0,width,height);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT)\n gl.useProgram(program);gl.bindVertexArray(scene.vao);gl.bindTexture(gl.TEXTURE_2D,scene.tex)\n gl.uniform4f(axes,c,s,t,u);gl.uniform4f(lens,2*k/w,2*k/h,2*ox/w-1,1-2*oy/h);gl.uniform2f(center,x,y);gl.uniform2f(effects,power,selected)\n gl.drawArrays(gl.TRIANGLES,0,scene.count)\n return true\n }catch(e){console.warn(e);canvas.remove();onFail();return false}\n }\n}\nfunction depthView(...args){try{return makeDepthView(...args)}catch(e){console.warn(e);return null}}\nfunction softView(base,build){\n const canvas=document.createElement('canvas'),g=canvas.getContext('2d')\n canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'\n base.after(canvas)\n let img,pixels,depth,prev,mesh,texCache=new WeakMap()\n const pack=(r,g,b)=>0xff000000|(b<<16)|(g<<8)|r\n function bake(dark){\n const set=[]\n build(dark,(ps,col,id=-2,texture=null,lit=false)=>{\n let color=0,tex\n if(texture){\n tex=texCache.get(texture)\n if(!tex){let w=texture.width,h=texture.height;tex={w,h,p:new Uint32Array(texture.getContext('2d').getImageData(0,0,w,h).data.buffer)};texCache.set(texture,tex)}\n }else{\n let rgb=col.startsWith('#')?[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)):col.match(/\\d+/g).slice(0,3).map(Number)\n if(dark)rgb=rgb.map((v,i)=>v*.43+[11,21,33][i])\n color=pack(...rgb)}\n set.push({ps,color,id,tex,lit})\n })\n return set}\n return function(dark,w,h,k,c,s,t,u,x,y,ox,oy,dpr,power=1,selected=-1){\n if(prev!==dark){mesh=bake(dark);prev=dark}\n const ratio=Math.min(1,dpr,Math.sqrt(1800000/(w*h))),W=Math.round(w*ratio),H=Math.round(h*ratio)\n if(!img||canvas.width!==W||canvas.height!==H){\n canvas.width=W;canvas.height=H;img=g.createImageData(W,H);pixels=new Uint32Array(img.data.buffer);depth=new Float32Array(W*H)}\n pixels.fill(0);depth.fill(-Infinity)\n k*=ratio;ox*=ratio;oy*=ratio\n const X=new Float64Array(64),Y=new Float64Array(64),Z=new Float64Array(64)\n for(let f of mesh){\n const n=f.ps.length\n let x0=W,x1=0,y0=H,y1=0\n for(let j=0;j<n;j++){\n let p=f.ps[j],a=p[0]-x,b=p[1]-y,d=a*s+b*c\n X[j]=ox+k*(a*c-b*s);Y[j]=oy+k*(d*t-p[2]*u);Z[j]=d*u+p[2]*t\n x0=Math.min(x0,X[j]);x1=Math.max(x1,X[j]);y0=Math.min(y0,Y[j]);y1=Math.max(y1,Y[j])}\n if(x0>=W||x1<=0||y0>=H||y1<=0||n<3)continue\n let a=X[1]-X[0],b=Y[1]-Y[0],r=X[n-1]-X[0],l=Y[n-1]-Y[0],D=a*l-b*r\n if(Math.abs(D)<.001)continue\n let dz1=Z[1]-Z[0],dz2=Z[n-1]-Z[0],zx=(l*dz1-b*dz2)/D,zy=(a*dz2-r*dz1)/D\n let col=f.color\n if(f.lit)col=pack(17+((col&255)-17)*power,30+((col>>8&255)-30)*power,41+((col>>16&255)-41)*power)\n if(f.id===selected)col=pack(222,143,78)\n for(let j=Math.max(0,Math.ceil(y0-.5)),end=Math.min(H,Math.ceil(y1-.5));j<end;j++){\n let left=W,right=0\n for(let i=0,m=n-1;i<n;m=i++)if((Y[i]>j+.5)!==(Y[m]>j+.5)){\n let cut=X[i]+(j+.5-Y[i])*(X[m]-X[i])/(Y[m]-Y[i]);left=Math.min(left,cut);right=Math.max(right,cut)}\n let start=Math.max(0,Math.ceil(left-.5)),stop=Math.min(W,Math.ceil(right-.5)),idx=j*W+start\n let dy=j+.5-Y[0],z=Z[0]+(start+.5-X[0])*zx+dy*zy\n for(let i=start;i<stop;i++,idx++,z+=zx){\n if(z<depth[idx])continue\n depth[idx]=z\n if(!f.tex||f.id===selected)pixels[idx]=col\n else{\n let dx=i+.5-X[0],tex=f.tex\n let tu=Math.max(0,Math.min(tex.w-1,Math.floor((dx*l-dy*r)*tex.w/D))),tv=Math.max(0,Math.min(tex.h-1,Math.floor((dy*a-dx*b)*tex.h/D)))\n pixels[idx]=tex.p[tv*tex.w+tu]|0xff000000\n }}}}\n g.putImageData(img,0,0);return true}\n}\nfunction sceneView(base,build,onFail){\n const useSoftware=()=>softView(base,build)\n let view=depthView(base,build,()=>{view=useSoftware();onFail()})||useSoftware()\n return (...args)=>view(...args)\n}\nlet blockGL=sceneView(map,(dark,emit)=>{\n for(let e of entities)for(let f of e.faces)emit(f.pts,f.col,e.id,f.tex?(dark?f.tex.nightTexture():f.tex):null)\n},()=>{schedule()})\nconst overlay=document.createElement('canvas'),hud=overlay.getContext('2d')\noverlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'\nmap.parentNode.insertBefore(overlay,blockGL?map.nextSibling.nextSibling:map.nextSibling)\nfunction chooseFace(x,y){\n let best=-Infinity,hit=null\n for(let e of entities){\n let [cx,cy]=project(e.x,e.y,e.height*.45)\n if(Math.abs(x-cx)>120*scale||Math.abs(y-cy)>120*scale)continue\n for(let f of e.faces){\n let ps=f.pts.map(p=>project(...p))\n if(!inside(x,y,ps))continue\n for(let i=2;i<ps.length;i++){\n let [a,b]=ps[0],u=ps[i-1][0]-a,v=ps[i-1][1]-b,r=ps[i][0]-a,s=ps[i][1]-b,D=u*s-v*r\n if(Math.abs(D)<.001)continue\n let t=((x-a)*s-(y-b)*r)/D,l=(u*(y-b)-v*(x-a))/D\n if(t<0||l<0||t+l>1)continue\n let z=depth(...f.pts[0])*(1-t-l)+depth(...f.pts[i-1])*t+depth(...f.pts[i])*l\n if(z>best){best=z;hit=e}\n }}}\n return hit\n}\n\nlet motionUntil=0,settleTimer;\nfunction motion(){motionUntil=performance.now()+145;clearTimeout(settleTimer);settleTimer=setTimeout(schedule,165)}\nfunction draw(){ctx=baseCtx;queued=false;const moving=performance.now()<motionUntil;camera();ctx.setTransform(map.width/W,0,0,map.height/H,0,0);ctx.fillStyle=night?'#172330':'#e4eae7';ctx.fillRect(0,0,W,H);const a=project(-33,0);\nctx.save();ctx.transform(scale*C/2,scale*S*T/2,-scale*S/2,scale*C*T/2,a[0],a[1]);ctx.drawImage(ground,0,0);\nif(night){ctx.fillStyle='#0d192baf';ctx.fillRect(0,0,ground.width,ground.height);}\nctx.restore();\nif(night&&(blockGL||!moving))for(const [x,y] of streetLamps)lampGlow(x,y);\nif(showRoads && route>=0){\n const entry=entries[route],pts=poly(entry[2]).map(([x,y])=>project(x,y,.12));\n road(ctx,pts,7,'#fffefa');ctx.save();\n if(entry[3])ctx.setLineDash([5,4]);\n road(ctx,pts,4,entry[3]?'#347156':'#ac4a31');ctx.restore();\n}\nif(overlay.width!==map.width||overlay.height!==map.height){overlay.width=map.width;overlay.height=map.height}\n hud.setTransform(map.width/W,0,0,map.height/H,0,0);hud.clearRect(0,0,W,H)\n if(blockGL&&blockGL(night,W,H,scale,C,S,T,U,cam.x,cam.y,ox,oy,map.width/W,1,selected)){\n pick.length=0;markers.length=0\n for(const t of trees){const [x,y]=project(t.x,t.y);if(x>-15*scale&&x<W+15*scale&&y>-15*scale&&y<H+20*scale)drawTree(t)}\n if(night)for(const l of streetLamps)drawLamp(l)\n ctx=hud;for(const s of sprites)drawSign(s)\n }else{\n const list=entities.map(e=>({e,dep:depth(e.x,e.y,e.height*.45)}));for(const t of trees)list.push({t,dep:depth(t.x,t.y,t.h*.46)});for(const s of sprites)list.push({s,dep:depth(s.x,s.y,s.h*.5)});if(night)for(const lamp of streetLamps)list.push({lamp,dep:depth(...lamp,2)});list.sort((a,b)=>a.dep-b.dep);pick.length=0;markers.length=0;\nfor(const item of list){if(item.lamp){drawLamp(item.lamp);continue}if(item.t){const [tx,ty]=project(item.t.x,item.t.y);if(tx>-15*scale&&tx<W+15*scale&&ty>-15*scale&&ty<H+20*scale)drawTree(item.t);continue}if(item.s){drawSign(item.s);continue}const e=item.e;const center=project(e.x,e.y,e.height*.45);if(center[0]<-120*scale||center[0]>W+120*scale||center[1]<-120*scale||center[1]>H+120*scale)continue;\nif(!e.sorted)e.sorted=e.faces.map(f=>{let x=0,y=0,z=0;for(let p of f.pts){x+=p[0];y+=p[1];z+=p[2]}let n=f.pts.length;return {f,x:x/n,y:y/n,z:z/n,dep:0}});\nconst faces=e.sorted;if(e.az!==cam.az||e.el!==cam.el){for(let q of faces)q.dep=depth(q.x,q.y,q.z);faces.sort((a,b)=>a.dep-b.dep);e.az=cam.az;e.el=cam.el}\nfor(const {f} of faces){const pts=f.pts.map(p=>project(...p));if(f.tex){let [a,b,,d]=pts;const area=(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);if(area>-.01)continue;if(moving&&scale<.62){lines(ctx,pts);ctx.fillStyle=night?'#35414c':'#a97b60';ctx.fill()}else texface(f,pts)}else{lines(ctx,pts);ctx.fillStyle=f.col;ctx.fill();if(night){ctx.fillStyle='#14253a91';ctx.fill()}ctx.strokeStyle=night?'#101c2e55':'#42544455';ctx.lineWidth=.44;ctx.stroke()}pick.push({id:e.id,pts});if(e.id===selected){lines(ctx,pts);ctx.strokeStyle='#cf793f';ctx.lineWidth=1;ctx.stroke()}}}\n}ctx=hud;\n routeMarkers.length=0;\nif(showRoads){\n for(const [name,,x,y] of streets){ if(!name)continue;\n  const [px,py]=project(x,y,1);ctx.font='600 12px system-ui';ctx.textAlign='center';\n  ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#f9fbf7';ctx.fillStyle='#293e49';\n  ctx.strokeText(name,px,py);ctx.fillText(name,px,py);\n }\n entries.forEach((entry,i)=>{\n  const [x,y]=project(...poly(entry[2])[0],1);ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);\n  ctx.fillStyle=entry[3]?'#347156':'#9f4835';ctx.fill();ctx.strokeStyle='#f9fbf6';ctx.lineWidth=2;ctx.stroke();\n  ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(i+1,x,y+4);\n  routeMarkers.push({x,y,i});\n });\n}\nconst used=[];if(selected>=0)label(selected,used);if(showLabels && !showRoads)places.forEach((p,id)=>{if(id!==selected&&(p.tag||cam.zoom>2.1))label(id,used)});\n}\n$('night').onclick=()=>{\n night=!night;\n document.body.classList.toggle('night',night);\n $('night').setAttribute('aria-pressed',String(night));\n schedule();\n};\nfunction schedule(){if(!queued){queued=true;requestAnimationFrame(draw)}}\nfunction resize(){W=innerWidth;H=innerHeight;const ratio=Math.min(devicePixelRatio||1,1.55,Math.sqrt(3000000/(W*H)));map.width=Math.round(W*ratio);map.height=Math.round(H*ratio);schedule()}\nfunction inside(x,y,pts){let hit=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [a,b]=pts[i],[c,d]=pts[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit}return hit}\nconst sel=$('locations');places.forEach((p,i)=>sel.add(new Option(p.name,i)));\nconst routeMarkers=[],routeSelect=$('routes');\nentries.forEach((entry,i)=>routeSelect.add(new Option((i+1)+' · '+entry[0],i)));\nfunction chooseRoute(id){\n select(-1,false);route=id;routeSelect.value=id<0?'':String(id);\n if(id>=0){$('info').hidden=false;$('where').textContent=entries[id][0];$('descr').textContent=entries[id][1];}\n schedule();\n}\nrouteSelect.onchange=()=>chooseRoute(routeSelect.value===''?-1:Number(routeSelect.value));\n$('roads').onclick=()=>{\n showRoads=!showRoads;$('roads').setAttribute('aria-pressed',String(showRoads));routeSelect.hidden=!showRoads;\n if(showRoads){cam={x:398,y:570,az:0,el:Math.PI/2,zoom:.85};$('plan').setAttribute('aria-pressed','true');}\n chooseRoute(-1);\n};\nfunction select(id,focus){route=-1;routeSelect.value='';selected=id;sel.value=id<0?'':String(id);$('info').hidden=id<0;if(id>=0){const p=places[id];$('where').textContent=p.name;$('descr').textContent=p.desc;if(focus){cam.x=p.x;cam.y=p.y;cam.zoom=Math.max(2.3,cam.zoom)}}schedule()}\nfunction zoom(k){motion();cam.zoom=clamp(cam.zoom*k,.55,7);schedule()}\nfunction pan(dx,dy){const u=dx/scale,v=dy/(scale*T);cam.x-=u*C+v*S;cam.y+=u*S-v*C;schedule()}\nfunction turn(v){cam.az+=v;schedule()}\nfunction tilt(v){cam.el=clamp(cam.el+v,.24,Math.PI/2);$('plan').setAttribute('aria-pressed',String(cam.el>1.55));schedule()}\nsel.onchange=()=>select(sel.value===''?-1:Number(sel.value),true);\n$('plan').onclick=()=>tilt(cam.el>1.55?.89-cam.el:Math.PI/2-cam.el);\n$('home').onclick=()=>{cam={x:398,y:589,az:-.18,el:.89,zoom:1};$('plan').setAttribute('aria-pressed','false');select(-1,false)};\n$('labels').onclick=()=>{showLabels=!showLabels;$('labels').setAttribute('aria-pressed',String(showLabels));schedule()};\n$('left').onclick=()=>turn(-Math.PI/10);$('right').onclick=()=>turn(Math.PI/10);$('minus').onclick=()=>zoom(.8);$('plus').onclick=()=>zoom(1.25);\nconst pointers=new Map();let travel=0,pinch=false;function gesture(){const a=[...pointers.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}}\nmap.onpointerdown=e=>{map.focus();map.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){travel=0;pinch=false}else pinch=true};\nmap.onpointermove=e=>{let prev=pointers.get(e.pointerId);if(!prev)return;let before=pointers.size===2?gesture():null;const dx=e.clientX-prev.x,dy=e.clientY-prev.y;motion();travel+=Math.hypot(dx,dy);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(before){const after=gesture();zoom(after.d/Math.max(1,before.d));pan(after.x-before.x,after.y-before.y)}else if(e.shiftKey||e.buttons===2){pan(dx,dy)}else{turn(dx*.006);tilt(-dy*.005)}};\nmap.onpointerup=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(!pinch&&travel<5){const x=e.clientX,y=e.clientY;const entry=routeMarkers.find(m=>Math.hypot(x-m.x,y-m.y)<13);if(entry){chooseRoute(entry.i);return}let hit=markers.find(m=>x>=m.box[0]&&x<=m.box[2]&&y>=m.box[1]&&y<=m.box[3]);if(!hit&&blockGL)hit=chooseFace(x,y);if(!hit){for(let i=pick.length-1;i>=0;i--)if(inside(x,y,pick[i].pts)){hit=pick[i];break}}select(hit?hit.id:-1,false)}};\nmap.onpointercancel=e=>pointers.delete(e.pointerId);map.oncontextmenu=e=>e.preventDefault();map.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-140,140)*.0018))},{passive:false});\nmap.onkeydown=e=>{const actions={ArrowLeft:()=>turn(-.12),ArrowRight:()=>turn(.12),ArrowUp:()=>tilt(.09),ArrowDown:()=>tilt(-.09),'+':()=>zoom(1.2),'=':()=>zoom(1.2),'-':()=>zoom(.83),Escape:()=>select(-1,false)};if(actions[e.key]){e.preventDefault();actions[e.key]()}};\naddEventListener('resize',resize);resize();\n\n\nif(!night)$('night').click();<\/script><\/html>\n";setTimeout(()=>F.contentWindow.focus(),80)}
+$('enter').onclick=enter
+$('back').onclick=()=>{panel.hidden=true;map?.resize()}
+new ResizeObserver(([e])=>document.body.style.setProperty('--bar',e.target.offsetHeight+'px')).observe(document.querySelector('nav'))
+function boot(){
+if(failed)return
+let layers=[{id:'sky',type:'background',paint:{'background-color':'#26333d'}}]
+function layer(id,source,type,paint,filter){layers.push({id,source:'spb','source-layer':source,type,paint,...(filter?{filter}:{})})}
+const fill=c=>({'fill-color':c}),line=(c,w)=>({'line-color':c,'line-width':['interpolate',['exponential',2],['zoom'],12,w/16,16,w,20,w*16]})
+layer('park','park','fill',fill('#1a2e30'))
+layer('yards','landuse','fill',fill(['match',['get','class'],'industrial','#38373c','railway','#262933','#293640']))
+layer('green','landcover','fill',fill('#203336'))
+layer('shore','water','line',line('#64717b',3))
+layer('water','water','fill',fill('#0a1c2b'))
+layer('streams','waterway','line',line('#0a1c2b',3))
+const roads=['motorway','trunk','primary','secondary','tertiary','minor','service']
+const has=a=>['in',['get','class'],['literal',a]]
+for(const [id,classes,w] of [['rail',['rail','transit'],2],['lane',roads.slice(5),5],['avenue',roads.slice(0,5),12]]){
+layer(id+'rim','transportation','line',line(id==='avenue'?'#625c55':'#48515a',w+2),has(classes))
+layer(id,'transportation','line',line('#17222c',w),has(classes))}
+layer('roofs','building','fill-extrusion',{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],6],0,'#49515a',12,'#576572',32,'#788893'],'fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0]})
+const kt=district(layers); map=new maplibregl.Map({container:'city',...home,minZoom:7,maxZoom:19,maxPitch:70,attributionControl:false,style:{version:8,sources:{kt,spb:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers,light:{anchor:'map',position:[1.5,215,44],intensity:.52,color:'#ffebd4'}}})
+let pin=document.createElement('button');pin.id='pin';pin.innerHTML='<span>Красный Треугольник　↗</span>';pin.onclick=enter
+new maplibregl.Marker({element:pin}).setLngLat(geo([436,670])).addTo(map)
+map.on('move',placeCrests);map.on('resize',placeCrests);map.on('move',placeMetro);map.on('resize',placeMetro);map.on('load',()=>{if(!sample)lights()});map.on('idle',()=>{
+if(sample||!ready)return
+if(!loaded&&!map.querySourceFeatures('spb',{sourceLayer:'building'}).length&&!map.querySourceFeatures('spb',{sourceLayer:'water'}).length)return
+loaded=true;busy=false;$('mode').textContent='Схема района';$('mode').onclick=switchView;for(let id of ['left','right','tilt','plus','minus','reset'])$(id).disabled=false;clearTimeout(timer);failed=false;placeMetro();placeCrests();$('msg').textContent='Модель хроники';$('back').textContent='← Петербург'
+$('info').textContent='Петербург · Красный Треугольник　'+(innerWidth<600?'Два пальца для масштаба и поворота':'Колесо меняет масштаб · Правая кнопка вращает и наклоняет карту')
+paths=[]
+for(let f of map.queryRenderedFeatures({layers:['junctions','kt-street','kt-lane','avenue','lane']})){
+let g=f.geometry
+for(let pts of g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[]){
+if(f.source==='spb'&&pts.some(p=>!outsideDistrict(p)))continue
+let p=pts.map(v=>map.project(v)),len=0,d=[0]
+for(let i=1;i<p.length;i++){len+=p[i].dist(p[i-1]);d.push(len)}
+if(len>65&&paths.length<160)paths.push({p,d,len,seed:Math.abs(Math.sin(p[0].x*23+p[0].y))})
+}}stitch();refresh()})
+$('plus').onclick=()=>map.zoomIn();$('minus').onclick=()=>map.zoomOut()
+$('reset').onclick=()=>map.flyTo(home)
+for(let [id,v] of [['left',-30],['right',30]])$(id).onclick=()=>map.rotateTo(map.getBearing()+v)
+$('tilt').onclick=()=>map.easeTo({pitch:map.getPitch()>15?0:52})
+map.on('pitchend',()=>$('tilt').textContent=map.getPitch()>15?'Вид сверху':'Наклонить')
+}
+const looks={'Ноябрь':[90,76,68,58,27,34,72,'#1b2833'],'Морось':[78,54,46,87,54,83,42,'#263643'],'Янтарь':[98,100,95,73,14,8,105,'#322e31']}
+const defaults=()=>looks['Ноябрь'].slice(),key='spb-night-v3.1'
+let cfg=defaults(),sample=false,ready=false,dirty=true,lastRain=34
+try{let v=JSON.parse(sessionStorage.getItem('v4-view')||localStorage.getItem(key));sessionStorage.removeItem('v4-view');if(Array.isArray(v)&&v.length===8&&v.slice(0,7).every(Number.isFinite)&&/^#[0-9a-f]{6}$/i.test(v[7]))cfg=v}catch{}
+const sliders=['Яркость города','Окна','Фонари','Блики на воде','Туман','Дождь','Насыщенность']
+$('edit').onclick=()=>{$('subway').hidden=true;$('studio').hidden=false}
+$('close').onclick=()=>$('studio').hidden=true
+onkeydown=e=>{if(e.key==='Escape'){if(!panel.hidden)$('back').click();else $('close').click()}}
+for(let [n,v] of Object.entries(looks)){let b=document.createElement('button');b.textContent=n;b.onclick=()=>{cfg=v.slice();apply()};$('looks').append(b)}
+$('sliders').innerHTML=sliders.map((n,i)=>'<label>'+n+'<output id=o'+i+'></output><input id=r'+i+' type=range min='+(i?0:45)+' max='+(i===0||i===6?135:100)+'></label>').join('')
+sliders.forEach((_,i)=>$('r'+i).oninput=e=>{cfg[i]=+e.target.value;apply()})
+$('street').oninput=e=>{cfg[7]=e.target.value;apply()}
+$('save').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(cfg));$('note').textContent='Сохранено в этом браузере'}catch{$('note').textContent='Браузер запретил сохранение. Настройки действуют до закрытия страницы.'}}
+$('undo').onclick=()=>{cfg=defaults();apply()}
+function apply(){
+ sliders.forEach((_,i)=>{$('r'+i).value=cfg[i];$('o'+i).value=cfg[i]+'%'})
+ $('street').value=cfg[7];$('city').style.filter='brightness('+cfg[0]+'%) saturate('+cfg[6]+'%)'
+ for(let b of $('looks').children)b.classList.toggle('on',looks[b.textContent].join()===cfg.join())
+ $('rain').classList.toggle('on',cfg[5]>0);if(cfg[5])lastRain=cfg[5]
+ $('note').textContent='Сохранить выбор для следующего открытия можно в этом браузере.'
+ dirty=true
+ if(ready&&!sample){
+ for(let id of ['lane','avenue','kt-street','kt-lane','junctions'])map.setPaintProperty(id,'line-color',cfg[7])
+ map.setPaintProperty('lit','fill-extrusion-opacity',cfg[1]/100)
+ map.setPaintProperty('halo','circle-opacity',cfg[2]/170)
+ map.setPaintProperty('bulb','circle-opacity',cfg[2]/100)
+ map.setPaintProperty('glints','fill-opacity',cfg[3]/100)
+ }}
+$('rain').onclick=()=>{cfg[5]=cfg[5]?0:lastRain;apply()}
+$('traffic').onclick=()=>$('traffic').classList.toggle('on',cars=!cars)
+const a=$('air'),c=a.getContext('2d')
+let last=0
+function frame(t){
+ requestAnimationFrame(frame);if(!panel.hidden)return;if(sample&&dirty)paintSample();if(t-last<32)return;last=t
+ let w=innerWidth,h=innerHeight;if(a.width!==w||a.height!==h){a.width=w;a.height=h;dirty=true}
+ if(sample&&dirty)paintSample()
+ c.clearRect(0,0,w,h)
+ if(cars&&loaded&&!atlasMode&&(sample||!map.isMoving()))for(let {p,d,len,seed} of paths){
+ let at=(t*.018+seed*len)%len,i=d.findIndex(x=>x>at);if(i<1)continue
+ let r=(at-d[i-1])/(d[i]-d[i-1]),u=p[i-1],v=p[i],x=u.x+(v.x-u.x)*r,y=u.y+(v.y-u.y)*r
+ c.fillStyle=c.shadowColor=seed>.6?'#ff785f':'#ffe4b2';c.shadowBlur=7;c.fillRect(x,y,2,2)}
+ c.shadowBlur=0
+ if(cfg[4]){c.save();c.scale(1,.31);for(let i=0;i<11;i++){
+ let x=((i*.618+t*.000009)%1*2-.5)*w,y=(.5+.45*Math.sin(i*42+t*.00011))*h/.31
+ let g=c.createRadialGradient(x,y,0,x,y,w*.55);g.addColorStop(0,'rgba(161,187,203,'+cfg[4]*.004+')');g.addColorStop(1,'rgba(140,173,196,0)');c.fillStyle=g;c.fillRect(x-w*.55,y-w*.55,w*1.1,w*1.1)}
+ c.restore()}
+ if(cfg[5])for(let j=0;j<2;j++){c.strokeStyle=j?'#bdd5eb36':'#d9edff21';c.beginPath();for(let i=0;i<w*cfg[5]*.006;i++){let x=(i*313.27+t*.036+j*185)%w,y=(i*71.37+t*(.24+j*.16+i%4*.03))%h;c.moveTo(x,y);c.lineTo(x+1+j,y+6+j*6)}c.stroke()}
+}
+function ripple(g,w,h){
+ for(let i=0;i<680;i++){let x=(i*137.12)%w,y=(i*79.704)%h;g.fillStyle=i%5?'#84b1cd33':'#ffce8b3d';g.fillRect(x,y,2+i%13,.85)}
+ for(let i=0;i<7;i++)for(let j=0;j<20;j++){g.fillStyle='rgba(255,195,119,'+(.34-j*.015)+')';g.fillRect((i*73.64)%w+Math.sin(j*82)*5,(i*49.7)%h+j*1.65,3+6*Math.abs(Math.sin(j)),1.1)}
+}
+const hash=x=>Math.abs(Math.sin(x*12.9898)*43758.5453)%1
+function lights(){
+ connectCity();
+ const empty=()=>({type:'FeatureCollection',features:[]}),windows=empty(),lamps=empty()
+ let px=document.createElement('canvas');px.width=px.height=256;ripple(px.getContext('2d'),256,256)
+ map.addImage('ripples',px.getContext('2d').getImageData(0,0,256,256))
+ map.addLayer({id:'glints',source:'spb','source-layer':'water',type:'fill',paint:{'fill-pattern':'ripples'}},'streams')
+ map.addSource('streetlights',{type:'geojson',data:lamps})
+ for(let [id,r,b] of [['halo',16,.9],['bulb',1.45,.15]])map.addLayer({id,type:'circle',source:'streetlights',paint:{'circle-color':id==='bulb'?'#ffdc9b':'#f4a454','circle-blur':b,'circle-radius':['interpolate',['linear'],['zoom'],12,r*.25,16,r,19,r*2],'circle-pitch-alignment':'map'}},'roofs')
+ map.addSource('windows',{type:'geojson',data:windows,maxzoom:18,tolerance:0})
+ map.addLayer({id:'lit',source:'windows',type:'fill-extrusion',paint:{'fill-extrusion-height':['get','top'],'fill-extrusion-base':['get','bottom'],'fill-extrusion-color':['get','tint'],'fill-extrusion-vertical-gradient':false}})
+ ready=true;apply();if(!P.hidden||political)getGeo()
+}
+let stamp=''
+function refresh(){
+ let k=[map.getCenter().toArray(),map.getZoom(),map.getBearing(),map.getPitch(),innerWidth,innerHeight].join()
+ if(stamp===k)return;stamp=k
+ let win=[],lam=[],seen=new Set(),fc=features=>({type:'FeatureCollection',features})
+ for(let {p,d,len} of paths)for(let t=18;t<len&&lam.length<650;t+=51){
+ let i=d.findIndex(v=>v>t),q=p[i-1],u=p[i],f=(t-d[i-1])/(d[i]-d[i-1]),x=q.x+(u.x-q.x)*f,y=q.y+(u.y-q.y)*f
+ if(x<0||x>innerWidth||y<0||y>innerHeight)continue
+ let key=Math.round(x/15)+','+Math.round(y/15);if(seen.has(key))continue;seen.add(key)
+ lam.push({type:'Feature',properties:{},geometry:{type:'Point',coordinates:map.unproject([x,y]).toArray()}})}
+ if(map.getZoom()>15&&map.getPitch()>8){
+ let features=map.queryRenderedFeatures({layers:['kt-houses','roofs']})
+ for(let f of features.sort((a,b)=>Number(b.source==='kt')-Number(a.source==='kt'))){
+ if(win.length>=2600)break
+ let h=Number(f.properties.render_height)||6,base=Number(f.properties.render_min_height)||0
+ let geom=f.geometry
+ for(let ring of geom.type==='Polygon'?[geom.coordinates[0]]:geom.type==='MultiPolygon'?geom.coordinates.map(p=>p[0]):[]){
+ for(let i=1;i<ring.length&&win.length<2600;i++){
+ let [x,y]=ring[i-1],[X,Y]=ring[i],dx=(X-x)*55800,dy=(Y-y)*111300,L=Math.hypot(dx,dy)
+ if(L<4||L>400)continue
+ let u=dx/L,v=dy/L
+ for(let j=2;j<L-1;j+=4.4){
+ let ax=x+j*u/55800,ay=y+j*v/111300,key=ax.toFixed(5)+'/'+ay.toFixed(5)
+ if(seen.has(key))continue;seen.add(key)
+ let pt=map.project([ax,ay]);if(pt.x<0||pt.x>innerWidth||pt.y<0||pt.y>innerHeight+120)continue
+ let pos=(m,n)=>[ax+(u*m-v*n)/55800,ay+(v*m+u*n)/111300]
+ let rect=[pos(-.85,-.45),pos(.85,-.45),pos(.85,.45),pos(-.85,.45)];rect.push(rect[0])
+ for(let z=base+1.35;z<h-1.6&&z<105&&win.length<2600;z+=3.25){
+ let r=hash(ax*1397+ay*7500+z)
+ if(r>.24)continue
+ win.push({type:'Feature',properties:{bottom:z,top:z+1.45,tint:r<.04?'#b9d1db':r<.12?'#ffc278':'#ffdfaa'},geometry:{type:'Polygon',coordinates:[rect]}})
+ }}}}}}
+ map.getSource('windows').setData(fc(win));map.getSource('streetlights').setData(fc(lam))
+}
+apply();requestAnimationFrame(frame)
+
+const data={"houses":[[[[557.96,634.62],[586.06,674.76],[568.04,687.38],[539.94,647.24]],15.91,"ochre",0],[[[588.51,682.11],[618.33,724.7],[599.49,737.89],[569.67,695.3]],15.91,"brick",0],[[[621.97,730.49],[635.73,750.15],[617.71,762.77],[603.94,743.11]],15.91,"cream",0],[[[635.73,750.15],[643.76,761.62],[625.74,774.23],[617.71,762.77]],15.91,"cream",6.24],[[[643.76,761.62],[646.06,764.89],[628.03,777.51],[625.74,774.23]],15.91,"cream",0],[[[440,736.76],[452.71,761.71],[434,771.24],[421.29,746.29]],19.89,"cream",0],[[[450.65,770.35],[465.12,800.01],[445.35,809.65],[430.88,779.99]],19.89,"brick",0],[[[461.7,802.25],[477.82,792.18],[486.3,805.75],[470.18,815.82]],19.89,"ochre",0],[[[428.76,653.56],[460.31,630.64],[473.24,648.44],[441.69,671.36]],23.87,"brick",0],[[[467.76,626.56],[499.31,603.64],[512.24,621.44],[480.69,644.36]],23.87,"ochre",0],[[[505.49,601.25],[527.34,585.38],[538.51,600.75],[516.66,616.62]],23.87,"cream",0],[[[394.37,671.05],[410.64,707.59],[389.63,716.95],[373.36,680.41]],27.85,"dark",0],[[[414.87,712.8],[428.9,741.56],[409.13,751.2],[395.1,722.44]],27.85,"brick",0],[[[398.97,678.1],[423.84,661.32],[435.03,677.9],[410.16,694.68]],27.85,"cream",0],[[[591.18,814.04],[632.96,784.78],[657.62,820.01],[615.84,849.26]],7.96,"brick",0],[[[632.96,784.78],[650.16,772.74],[674.82,807.96],[657.62,820.01]],15.91,"brick",0],[[[612.68,808.14],[637.26,790.93],[653.32,813.86],[628.74,831.07]],45.4,"glass",7.96],[[[616.16,808.75],[636.64,794.41],[649.84,813.25],[629.36,827.59]],57.88,"ochre",45.4],[[[625.22,810.35],[635.05,803.46],[640.78,811.65],[630.95,818.54]],61.78,"green",57.88],[[[568,849.8],[599.95,827.43],[615.43,849.55],[583.49,871.92]],7.96,"cream",0],[[[489.95,803.8],[530.65,829.24],[520.05,846.2],[479.35,820.76]],7.96,"dark",0],[[[529.22,837.55],[548.73,849.73],[540.78,862.45],[521.27,850.27]],3.98,"cream",0],[[[316.29,713.61],[355.57,696.12],[363.71,714.39],[324.43,731.88]],7.96,"brick",0],[[[314.99,697.55],[324.13,693.49],[329.01,704.45],[319.87,708.51]],19.89,"brick",0],[[[357.02,766.26],[389.45,832.78],[366.98,843.74],[334.55,777.22]],15.91,"white",0],[[[318.94,779.24],[347.2,764.22],[357.06,782.76],[328.8,797.78]],11.93,"cream",0],[[[357.89,830.68],[389.35,815.34],[398.11,833.32],[366.65,848.66]],11.93,"white",0],[[[113.5,721.5],[196.5,721.5],[196.5,752.5],[113.5,752.5]],23.87,"brick",0],[[[205,729.5],[237,729.5],[237,806.5],[205,806.5]],31.82,"glass",0],[[[135,794],[205,794],[205,822],[135,822]],19.89,"dark",0],[[[117.5,758],[117.5,776],[106.5,776],[106.5,758]],3.98,"cream",0],[[[119,788],[119,806],[109,806],[109,788]],3.98,"ochre",0],[[[273.46,766.7],[272.54,819.69],[250.54,819.3],[251.46,766.31]],11.93,"green",0],[[[243.41,724.88],[279.39,726.14],[278.59,749.12],[242.61,747.86]],7.96,"cream",0],[[[116.71,873.45],[179.7,874.55],[179.29,898.55],[116.3,897.45]],7.96,"brick",0],[[[189.71,864.99],[248.7,866.02],[248.29,889.01],[189.3,887.98]],7.96,"ochre",0],[[[117.95,907.39],[194.66,900.67],[196.05,916.61],[119.34,923.33]],3.98,"cream",0],[[[371.45,896.06],[434.21,935.28],[422.55,953.94],[359.79,914.72]],11.93,"ochre",0],[[[398.74,920.49],[421.08,889.75],[437.26,901.51],[414.92,932.25]],11.93,"cream",0],[[[512.01,908.14],[567.29,933.92],[557.99,953.86],[502.71,928.08]],11.93,"brick",0],[[[534.41,932.72],[546.66,908.66],[563.59,917.28],[551.34,941.34]],7.96,"cream",0],[[[127,530],[127,562],[111,562],[111,530]],15.91,"ochre",0],[[[135,605.5],[135,634.5],[119,634.5],[119,605.5]],15.91,"brick",0],[[[152.5,670],[189.5,670],[189.5,686],[152.5,686]],15.91,"cream",0],[[[145.82,462.73],[174.8,436.64],[186.18,449.27],[157.2,475.36]],15.91,"brick",0],[[[213.05,456.32],[245.75,409.63],[262.95,421.68],[230.25,468.37]],15.91,"ochre",0],[[[291.55,448.44],[334.66,477.52],[318.45,501.56],[275.34,472.48]],7.96,"brick",0],[[[348.15,484.05],[390.92,511.82],[377.85,531.95],[335.08,504.18]],11.93,"cream",0],[[[396.54,517.49],[422.54,534.38],[409.46,554.51],[383.46,537.62]],7.96,"brick",0],[[[265.61,588.03],[277.46,629.36],[254.39,635.97],[242.54,594.64]],11.93,"dark",0],[[[246.2,650.49],[289,636.59],[295.8,657.51],[253,671.41]],7.96,"ochre",0],[[[165.5,598.5],[208.5,598.5],[208.5,621.5],[165.5,621.5]],7.96,"brick",0],[[[142.78,256.61],[182.64,281.52],[175.22,293.39],[135.36,268.48]],3.98,"green",0],[[[395.38,440.17],[438.26,471.32],[430.62,481.83],[387.74,450.68]],3.98,"brick",0],[[[608.01,975.13],[629.87,963.01],[641.99,984.87],[620.13,996.99]],7.96,"cream",0],[[[109.24,318.87],[127.47,331.18],[120.76,341.13],[102.53,328.82]],11.93,"ochre",0],[[[126.5,359],[126.5,381],[113.5,381],[113.5,359]],11.93,"brick",0],[[[144.1,372.18],[163.17,385.04],[155.9,395.82],[136.83,382.96]],15.91,"dark",0],[[[177.82,395.6],[196.89,408.46],[190.18,418.4],[171.11,405.54]],11.93,"cream",0],[[[126,408],[146,408],[146,420],[126,420]],7.96,"brick",0],[[[121.5,460.5],[121.5,483.5],[108.5,483.5],[108.5,460.5]],11.93,"cream",0],[[[178.9,464.79],[198.56,478.56],[191.1,489.21],[171.44,475.44]],11.93,"ochre",0],[[[218.59,463.67],[237.44,476.86],[229.41,488.33],[210.56,475.14]],15.91,"brick",0],[[[250.49,485.51],[270.97,499.85],[263.51,510.49],[243.03,496.15]],11.93,"cream",0],[[[295.31,523.08],[314.15,536.27],[306.69,546.92],[287.85,533.73]],11.93,"dark",0],[[[324,536.96],[342.03,549.58],[334,561.04],[315.97,548.42]],15.91,"brick",0],[[[346.85,575.27],[365.69,562.08],[373.15,572.73],[354.31,585.92]],11.93,"cream",0],[[[160.5,555],[160.5,579],[147.5,579],[147.5,555]],7.96,"ochre",0],[[[180.5,560],[203.5,560],[203.5,572],[180.5,572]],7.96,"brick",0],[[[227.5,616.5],[227.5,633.5],[214.5,633.5],[214.5,616.5]],7.96,"ochre",0],[[[151.5,643.5],[174.5,643.5],[174.5,656.5],[151.5,656.5]],15.91,"brick",0],[[[182.5,643.5],[203.5,643.5],[203.5,656.5],[182.5,656.5]],15.91,"cream",0],[[[215.5,664.5],[238.5,664.5],[238.5,677.5],[215.5,677.5]],11.93,"dark",0],[[[121.5,655.5],[121.5,682.5],[108.5,682.5],[108.5,655.5]],11.93,"brick",0],[[[221,521.5],[255,521.5],[255,538.5],[221,538.5]],11.93,"cream",0],[[[97.5,442],[128.5,442],[128.5,458],[97.5,458]],11.93,"white",0],[[[292,562],[324,562],[324,578],[292,578]],7.96,"ochre",0],[[[101.5,637],[134.5,637],[134.5,653],[101.5,653]],11.93,"brick",0],[[[96,507],[130,507],[130,523],[96,523]],7.96,"dark",0],[[[98,384],[118,384],[118,396],[98,396]],15.91,"ochre",0],[[[96.5,408],[119.5,408],[119.5,422],[96.5,422]],19.89,"brick",0],[[[145,484],[171,484],[171,496],[145,496]],23.87,"cream",0],[[[243,543],[263,543],[263,557],[243,557]],15.91,"ochre",0],[[[321.5,599],[344.5,599],[344.5,611],[321.5,611]],19.89,"brick",0],[[[215,643],[241,643],[241,657],[215,657]],23.87,"cream",0],[[[188,379],[208,379],[208,391],[188,391]],15.91,"ochre",0],[[[241.5,463],[264.5,463],[264.5,477],[241.5,477]],19.89,"brick",0],[[[210,549],[236,549],[236,561],[210,561]],23.87,"cream",0],[[[213,593],[233,593],[233,607],[213,607]],15.91,"ochre",0],[[[251.5,564],[274.5,564],[274.5,576],[251.5,576]],19.89,"brick",0],[[[215,393],[241,393],[241,407],[215,407]],23.87,"cream",0],[[[253,444],[273,444],[273,456],[253,456]],15.91,"ochre",0],[[[351.5,593],[374.5,593],[374.5,607],[351.5,607]],19.89,"brick",0],[[[315,629],[341,629],[341,641],[315,641]],23.87,"cream",0],[[[398,563],[418,563],[418,577],[398,577]],15.91,"ochre",0],[[[266.5,429],[289.5,429],[289.5,441],[266.5,441]],19.89,"brick",0],[[[165,358],[191,358],[191,372],[165,372]],23.87,"cream",0],[[[423,544],[443,544],[443,556],[423,556]],15.91,"ochre",0],[[[421.5,563],[444.5,563],[444.5,577],[421.5,577]],19.89,"brick",0],[[[204.72,275.32],[232.7,292.81],[225.28,304.68],[197.3,287.19]],11.93,"cream",0],[[[241.13,298.37],[270.82,316.91],[262.87,329.63],[233.18,311.09]],15.91,"brick",0],[[[284.85,323.35],[319.62,345.08],[311.15,358.65],[276.38,336.92]],15.91,"ochre",0],[[[331.44,352.31],[364.51,372.97],[356.56,385.69],[323.49,365.03]],19.89,"brick",0],[[[376.91,385.98],[398.46,405.39],[387.09,418.02],[365.54,398.61]],11.93,"cream",0],[[[328.71,479.82],[355,496.25],[351.29,502.18],[325,485.75]],10.14,"glass",6.24],[[[211,528],[209.02,537.95],[203.38,546.38],[194.95,552.02],[185,554],[175.05,552.02],[166.62,546.38],[160.98,537.95],[159,528],[160.98,518.05],[166.62,509.62],[175.05,503.98],[185,502],[194.95,503.98],[203.38,509.62],[209.02,518.05]],13.26,"dark",0],[[[212,528],[209.94,538.33],[204.09,547.09],[195.33,552.94],[185,555],[174.67,552.94],[165.91,547.09],[160.06,538.33],[158,528],[160.06,517.67],[165.91,508.91],[174.67,503.06],[185,501],[195.33,503.06],[204.09,508.91],[209.94,517.67]],19.5,"dark",13.26],[[[235.8,577],[235.51,578.45],[234.69,579.69],[233.45,580.51],[232,580.8],[230.55,580.51],[229.31,579.69],[228.49,578.45],[228.2,577],[228.49,575.55],[229.31,574.31],[230.55,573.49],[232,573.2],[233.45,573.49],[234.69,574.31],[235.51,575.55]],33.54,"dark",0],[[[235.4,577],[235.14,578.3],[234.4,579.4],[233.3,580.14],[232,580.4],[230.7,580.14],[229.6,579.4],[228.86,578.3],[228.6,577],[228.86,575.7],[229.6,574.6],[230.7,573.86],[232,573.6],[233.3,573.86],[234.4,574.6],[235.14,575.7]],34.01,"dark",31.98],[[[245.8,569],[245.51,570.45],[244.69,571.69],[243.45,572.51],[242,572.8],[240.55,572.51],[239.31,571.69],[238.49,570.45],[238.2,569],[238.49,567.55],[239.31,566.31],[240.55,565.49],[242,565.2],[243.45,565.49],[244.69,566.31],[245.51,567.55]],27.3,"dark",0],[[[245.4,569],[245.14,570.3],[244.4,571.4],[243.3,572.14],[242,572.4],[240.7,572.14],[239.6,571.4],[238.86,570.3],[238.6,569],[238.86,567.7],[239.6,566.6],[240.7,565.86],[242,565.6],[243.3,565.86],[244.4,566.6],[245.14,567.7]],27.77,"dark",25.74],[[[336.8,461],[336.51,462.45],[335.69,463.69],[334.45,464.51],[333,464.8],[331.55,464.51],[330.31,463.69],[329.49,462.45],[329.2,461],[329.49,459.55],[330.31,458.31],[331.55,457.49],[333,457.2],[334.45,457.49],[335.69,458.31],[336.51,459.55]],28.86,"dark",0],[[[336.4,461],[336.14,462.3],[335.4,463.4],[334.3,464.14],[333,464.4],[331.7,464.14],[330.6,463.4],[329.86,462.3],[329.6,461],[329.86,459.7],[330.6,458.6],[331.7,457.86],[333,457.6],[334.3,457.86],[335.4,458.6],[336.14,459.7]],29.33,"dark",27.3],[[[635,980],[634.24,983.83],[632.07,987.07],[628.83,989.24],[625,990],[621.17,989.24],[617.93,987.07],[615.76,983.83],[615,980],[615.76,976.17],[617.93,972.93],[621.17,970.76],[625,970],[628.83,970.76],[632.07,972.93],[634.24,976.17]],12.25,"dark",7.96],[[[631,980],[630.54,982.3],[629.24,984.24],[627.3,985.54],[625,986],[622.7,985.54],[620.76,984.24],[619.46,982.3],[619,980],[619.46,977.7],[620.76,975.76],[622.7,974.46],[625,974],[627.3,974.46],[629.24,975.76],[630.54,977.7]],14.59,"dark",12.25],[[[409.75,694.04],[406.76,695.95],[396.41,679.78],[399.4,677.87]],27.85,"cream",4.68],[[[410.56,706.6],[414.01,713.14],[395.32,722.97],[391.87,716.43]],27.85,"dark",4.68],[[[431.49,735.72],[432.54,736.65],[419.22,751.78],[418.17,750.86]],19.89,"brick",4.68],[[[450.72,764.41],[452.83,771.32],[433.55,777.21],[431.44,770.3]],19.89,"cream",4.68],[[[468.02,792.06],[469.75,792.99],[462.47,806.51],[460.74,805.58]],19.89,"brick",4.68],[[[422.62,661.28],[429.94,655.46],[441.88,670.5],[434.56,676.32]],23.87,"cream",4.68],[[[460.82,631.36],[468.16,626.28],[480.18,643.64],[472.84,648.72]],23.87,"brick",4.68],[[[500.31,605.36],[505.92,601.33],[516.56,616.14],[510.95,620.17]],23.87,"ochre",4.68],[[[534.75,603.5],[556.85,635.83],[541.79,646.12],[519.69,613.79]],15.91,"cream",4.68],[[[584.9,675.87],[589.14,682.57],[571.29,693.86],[567.06,687.16]],15.91,"ochre",4.68],[[[617.46,724.97],[621.68,730.96],[604.42,743.12],[600.2,737.13]],15.91,"brick",4.68]],"roads":[[[84,186],[84,254],[84,351],[84,430],[84,494],[85,585],[85,708],[85,847],[86,952]],[[84,254],[206,341],[510,550]],[[510,550],[654,754],[777,920]],[[84,186],[371,343],[420,420],[510,550]],[[86,952],[214,932],[296,901],[430,839],[466,839],[505,861],[619,941],[649,963],[672,978]],[[616,1010],[672,978],[777,920]]],"lanes":[[[85,585],[145,585],[208,585],[310,585]],[[85,708],[292,702],[355,671],[510,550]],[[654,754],[645.48,751.87],[630.74,762.19],[616,772.52],[608,781],[613.984,788.977]],[[505,861],[536,878],[572,886],[607,894],[628,873],[646,859],[642,842]],[[572,886],[568.94,872.94],[565.18,865.82],[554.85,851.07],[552.64,839.19],[553.87,832.23]],[[553.87,832.23],[528.06,819.78],[504.3,799.79],[483.4,783.9],[428.34,705.27],[429.73,693.3],[513.29,634.8],[522.79,637.91],[615.46,772.01],[617.19,786.67],[553.87,832.23]],[[310,585],[301,651],[292,702]],[[85,847],[294.813,841.964]],[[292,702],[296,901],[361,973],[547,992],[616,1010]],[[355,671],[430,839]],[[84,430],[144,430],[179,428],[197,431],[202,444],[202,477],[216,500],[235,505],[257,518],[270,525],[285,550],[285,585]],[[84,494],[137,494],[137,430]],[[137,494],[137,547],[132,562],[132,585]],[[202,444],[211,410],[179,389],[156,369],[129,351],[84,351]],[[270,525],[294,508],[329,528],[365,551],[392,572],[399,593],[375,620],[305.227,620]],[[143,585],[143,694],[198,694],[248,694],[292,702]],[[143,630],[190,630],[209,637],[211,694]],[[292.985,751],[322,751],[349,739],[368,728],[377.062,720.419]],[[322,751],[309,773],[309,824],[327,843],[369.085,867.184]],[[294.552,828.969],[262,829],[218,829],[218.043,843.802]],[[348,958.6],[352,955],[371,935]],[[463,983.419],[476,950],[500,952]],[[260,842.793],[260,907],[237.002,923.304]],[[672,978],[667,957],[681,941],[712,932],[723,929]],[[723,929],[731,912],[750,883.56]]],"trees":[[556.566,728.926],[496.552,762.041],[514.801,772.235],[495.465,709.06],[545.447,765.394],[494.472,771.34],[535.299,699.515],[495.337,721.588],[556.751,721.257],[520.006,782.064],[509.566,711.674],[565.851,743.285],[499.807,711.348],[514.946,701.042],[506.194,742.772],[507.409,675.877],[506.153,721.166],[538.287,782.286],[508.834,740.075],[490.696,754.872],[543.295,719.225],[523.549,719.422],[558.298,721.327],[492.884,677.502],[554.237,801.853],[556.353,767.787],[517.524,666.235],[490.219,692.39],[502.613,680.296],[548.908,797.418],[522.428,719.42],[531.323,730.387],[494.595,751.12],[524.174,780.024],[563.481,747.644],[566.124,802.206],[497.821,736.557],[568.876,735.206],[545.886,795.992],[538.636,692.542],[554.473,700.817],[550.528,704.198],[481.371,722.669],[497.542,732.481],[559.132,796.53],[539.358,758.891],[539.589,733.625],[481.462,695.418],[498.684,766.238],[471.893,709.205],[98,285],[98,301],[98,317],[98,333],[98,365],[98,381],[98,397],[98,413],[98,445],[98,461],[98,477],[98,509],[98,525],[98,541],[98,557],[98,573],[98,605],[98,621],[98,637],[98,653],[98,669],[98,685],[98,717],[98,733],[98,749],[98,765],[98,781],[98,797],[98,813],[98,829],[98,861],[98,877],[98,893],[98,909],[98,925],[98,941],[282.994,445.213],[155.741,552.658],[398.597,550.224],[240.193,563.693],[248.569,634.224],[248.989,479.451],[363.362,491.521],[120.359,397.619],[109.857,400.091],[112.834,485.726],[384.73,553.028],[326.041,654.773],[287.47,496.611],[318.863,666.584],[387.058,550.941],[293.239,499.557],[353.313,520.284],[136.154,397.884],[383.439,579.332],[107.063,620.245],[299.054,601.355],[281.86,611.208],[320.036,646.565],[339.848,490.571],[280.824,457.91],[118.724,502.475],[180.064,528.786],[153.974,476.997],[111.806,437.661],[363,961],[375,961.06],[387,961.12],[399,961.18],[411,961.24],[423,961.3],[435,961.36],[447,961.42],[459,961.48],[483,961.6],[495,961.66],[507,961.72],[519,961.78],[531,961.84],[543,961.9],[435,849],[451,654],[454,859],[463,645.5],[473,869],[475,637],[492,879],[487,628.5],[511,889],[499,620],[530,899],[511,611.5],[549,909],[523,603],[568,919],[346,661],[353,655],[360,650],[368,652],[377,665],[373,672],[192,763],[197,782],[126,783],[125,758]],"park":[[463,689],[531,642],[593,747],[547,813],[492,781]],"paths":[[[463,699],[501,719],[536,709],[557,683]],[[501,719],[484,754],[502,776]],[[536,709],[549,746],[574,775]],[[549,746],[518,762],[502,776]],[[489,781],[552,815],[593,753]],[[469,687],[531,646],[591,748]],[[553.99,667.31],[546.624,672.4]],[[584.58,716.595],[579.562,720.063]],[[626.72,756.46],[630.737,762.192]],[[634.75,767.925],[630.734,762.194]],[[446.355,749.235],[454.924,743.234]],[[457.885,785.18],[475.607,772.771]],[[482.06,798.965],[489.809,788.773]],[[457.465,659.9],[464.034,669.284]],[[496.465,632.9],[502.892,642.08]],[[532.925,593.065],[537.913,589.544]],[[381.495,698.68],[369.707,703.943]],[[402.115,736.82],[387.33,743.42]],[[422.595,686.29],[429.73,693.3]],[[612.07,799.41],[607.777,793.443]],[[662.49,790.35],[674.397,781.527]],[[575.745,860.86],[565.436,866.304]],[[510.3,816.52],[516.055,809.68]],[[544.755,856.09],[554.85,851.07]],[[359.64,705.255],[368.522,701.29]],[[319.56,695.52],[316.755,689.819]],[[373.235,799.52],[405.871,784.95]],[[323.87,788.51],[309,788.51]],[[382.38,840.99],[390.018,857.499]],[[155,721.5],[154.55,705.984]],[[221,806.5],[221,829]],[[205,808],[221,808]],[[106.5,767],[85,767]],[[109,797],[85,797]],[[261.54,819.495],[261.54,829]],[[278.99,737.63],[292.711,737.354]],[[148.205,874],[147.521,845.499]],[[248.495,877.515],[260,877.515]],[[157.695,919.97],[160.872,940.301]],[[391.17,934.33],[371,935]],[[429.17,895.63],[407.735,849.302]],[[530.35,940.97],[500,952]],[[555.125,912.97],[563.022,901.717]],[[127,546],[136.3,549.1]],[[135,620],[143,620]],[[171,686],[171,694]],[[180.49,442.955],[182.875,428.646]],[[221.65,462.345],[202,462.345]],[[296.895,487.02],[294,508]],[[356.465,518.065],[343.996,537.581]],[[396.46,546.065],[382.21,564.386]],[[254.075,591.335],[254.075,585]],[[292.4,647.05],[301.372,648.273]],[[187,621.5],[187,630]],[[155.29,280.935],[143.991,296.78]],[[409.18,466.255],[402.443,476.054]],[[631.06,990.93],[635.568,998.818]],[[124.115,336.155],[124.115,351]],[[120,359],[120,351]],[[153.635,378.61],[159.412,371.967]],[[187.355,402.03],[190.817,396.755]],[[136,420],[136,430]],[[115,483.5],[115,494]],[[194.83,483.885],[203.12,478.839]],[[214.575,469.405],[214.575,462.345]],[[253.27,503.32],[247.806,512.567]],[[304.73,529.675],[311.426,517.958]],[[333.015,543.27],[338.779,534.248]],[[369.42,567.405],[375.704,559.325]],[[154,579],[154,585]],[[192,572],[192,585]],[[221,633.5],[209,637]],[[151.5,650],[143,650]],[[203.5,650],[209.449,649.791]],[[215.5,671],[210.2,671.186]],[[121.5,669],[143,669]],[[255,530],[260.459,519.862]],[[128.5,450],[137,450]],[[308,578],[308,585]],[[134.5,645],[143,645]],[[130,515],[137,515]],[[98,390],[84,390]],[[108,422],[108,430]],[[145,490],[137,490]],[[263,550],[279.176,540.294]],[[333,611],[333,620]],[[215,650],[209.463,650.194]],[[188,385],[183.456,391.924]],[[253,477],[236.078,505.637]],[[223,561],[223,585]],[[223,593],[223,585]],[[263,576],[263,585]],[[215,400],[209.209,408.825]],[[263,456],[294,508]],[[363,607],[363,620]],[[328,629],[328,620]],[[398,570],[392,572]],[[289.5,435],[306.584,410.151]],[[165,365],[159.144,371.734]],[[443,550],[464.504,518.721]],[[444.5,570],[459.601,589.344]],[[218.71,284.065],[228.972,265.305]],[[255.975,307.64],[267.58,286.425]],[[302.235,334.215],[314.375,312.024]],[[347.975,362.64],[361.548,337.829]],[[387.685,395.685],[399.672,388.057]],[[206.2,513.835],[216,500]],[[232.725,580.655],[232.725,585]],[[242.725,572.655],[242.725,585]],[[335.07,457.9],[348.218,438.775]],[[619,969],[621,962],[623,942],[609,922],[595,902],[581,880],[565,867],[561,850],[568,829],[585,797],[567,768],[549,746]],[[463,699],[469,687]],[[557,683],[531,646]],[[489,781],[502,776]],[[593,753],[591,748]],[[574,775],[585,797]],[[469,687],[450,673]]],"parking":[[581.438,873.351],[680.555,803.948],[711.529,848.182],[612.411,917.585]],"pads":[[[631.82,838.08],[641.65,831.19],[656.56,852.49],[646.73,859.37]],[[364,930],[378,930],[378,940],[364,940]],[[493,947],[507,947],[507,957],[493,957]]],"stripes":[[[586.39,871.71],[591.56,879.08]],[[609.91,905.3],[615.07,912.67]],[[591.31,868.27],[596.47,875.64]],[[614.83,901.86],[619.99,909.23]],[[596.22,864.83],[601.39,872.2]],[[619.74,898.41],[624.9,905.79]],[[601.14,861.39],[606.3,868.76]],[[624.66,894.97],[629.82,902.34]],[[606.05,857.95],[611.22,865.32]],[[629.57,891.53],[634.73,898.9]],[[610.97,854.5],[616.13,861.88]],[[634.49,888.09],[639.65,895.46]],[[615.88,851.06],[621.05,858.44]],[[639.4,884.65],[644.56,892.02]],[[620.8,847.62],[625.96,854.99]],[[644.32,881.21],[649.48,888.58]],[[625.71,844.18],[630.88,851.55]],[[649.23,877.77],[654.39,885.14]],[[654.15,874.32],[659.31,881.7]],[[659.06,870.88],[664.22,878.25]],[[663.97,867.44],[669.14,874.81]],[[645.37,830.41],[650.54,837.79]],[[668.89,864.0],[674.05,871.37]],[[650.29,826.97],[655.45,834.34]],[[673.8,860.56],[678.97,867.93]],[[655.2,823.53],[660.37,830.9]],[[678.72,857.12],[683.88,864.49]],[[660.12,820.09],[665.28,827.46]],[[683.63,853.67],[688.8,861.05]],[[665.03,816.65],[670.19,824.02]],[[688.55,850.23],[693.71,857.61]],[[669.95,813.21],[675.11,820.58]],[[693.46,846.79],[698.63,854.16]],[[674.86,809.77],[680.02,817.14]],[[698.38,843.35],[703.54,850.72]],[[679.78,806.32],[684.94,813.7]],[[703.29,839.91],[708.46,847.28]],[[632.51,838.2],[646.28,857.86]],[[641.52,831.89],[655.29,851.55]],[[643.0,847.95],[642.18,842.42],[647.1,845.08]]]}
+function geo([x,y]){
+ let dx=x-625,dy=y-980
+ return [30.274903-dy*.00002428,59.901208-dx*.00001389+dy*.00000019]
+}
+const closed=r=>[...r,r[0]].map(geo)
+const edge=[...data.roads[0],...data.roads[4].slice(1,3),...data.lanes[8].slice(2,5),[672,978],[777,920],[654,754],[510,550],[420,420],[371,343]]
+const area={type:'Polygon',coordinates:[closed(edge)]}
+const palette={brick:'#685853',dark:'#51474a',glass:'#698390',green:'#455f61',ochre:'#756659',cream:'#76746f',white:'#7b868c'}
+function district(layers){
+ const feats=[]
+ function feature(type,coordinates,kind,more={}){feats.push({type:'Feature',properties:{kind,...more},geometry:{type,coordinates}})}
+ feature('Polygon',area.coordinates,'base')
+ feature('Polygon',[closed(data.park)],'park')
+ feature('Polygon',[closed(data.parking)],'parking')
+ for(let [ring,render_height,m,render_min_height] of data.houses)
+ feature('Polygon',[closed(ring)],'house',{render_height,render_min_height,col:palette[m]||'#586977'})
+ for(let line of data.roads)feature('LineString',line.map(geo),'street')
+ for(let [i,r] of data.pads.entries())feature('Polygon',[closed(r)],i?'court':'ramp')
+ for(let line of data.stripes)feature('LineString',line.map(geo),'stripe')
+ for(let line of data.lanes)feature('LineString',line.map(geo),'lane')
+ for(let line of data.paths)feature('LineString',line.map(geo),'walk')
+ for(let p of data.trees)feature('Point',geo(p),'tree')
+ let buildings=layers.pop()
+ buildings.filter=['>', ['distance',area],0]
+ function put(id,kind,type,paint){layers.push({id:'kt-'+id,source:'kt',type,...(type==='line'?{layout:{'line-cap':'round','line-join':'round'}}:{}),filter:['==',['get','kind'],kind],paint})}
+ for(let [id,col] of [['base','#283641'],['park','#203b38'],['parking','#38434a']])put(id,id,'fill',{'fill-color':col})
+ for(let [id,size] of [['walk',1.45],['lane',5.5],['street',10]]){
+ for(let rim of [true,false]){
+ let width=size+(rim?1.8:0)
+ put(id+(rim?'-rim':''),id,'line',{'line-color':rim?'#505b60':id==='walk'?'#6a716f':cfg[7],'line-width':['interpolate',['exponential',2],['zoom'],10,width/32,16,width*2,20,width*32]})}}
+ put('court','court','fill',{'fill-color':'#606b75'})
+ put('ramp','ramp','fill',{'fill-color':'#121b27'})
+ put('stripe','stripe','line',{'line-color':'#c6b392','line-width':['interpolate',['linear'],['zoom'],14,.24,16,.85,19,3]})
+ put('trees','tree','circle',{'circle-color':'#173530','circle-radius':['interpolate',['exponential',2],['zoom'],12,.5,16,7,20,112],'circle-pitch-alignment':'map'})
+ layers.push(buildings)
+ put('houses','house','fill-extrusion',{'fill-extrusion-color':['get','col'],'fill-extrusion-base':['get','render_min_height'],'fill-extrusion-height':['get','render_height']})
+ return {type:'geojson',data:{type:'FeatureCollection',features:feats},maxzoom:18,tolerance:0}
+}
+function switchView(){
+ if(sample){if(returnOnline)startCity();else openFlat();return}
+ returnOnline=!!map&&!atlasMode&&loaded
+ resetCity();displayMode(false,true);preview();placeCrests()
+}
+$('mode').onclick=switchView
+function outsideDistrict(p){
+ let yes=false,r=area.coordinates[0]
+ for(let i=1;i<r.length;i++){let [x,y]=r[i-1],[u,v]=r[i];if((y>p[1])!==(v>p[1])&&p[0]<(u-x)*(p[1]-y)/(v-y)+x)yes=!yes}
+ return !yes
+}
+function makeDepthView(base,build,onFail){
+ const canvas=document.createElement('canvas')
+ canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true,preserveDrawingBuffer:false})
+ if(!gl||!gl.getParameter(gl.DEPTH_BITS))return null
+ const vs=`#version 300 es
+ layout(location=0) in vec3 position;
+ layout(location=1) in vec3 colour;
+ layout(location=2) in vec2 uv;
+ layout(location=3) in vec3 attrs;
+ uniform vec4 axes;
+ uniform vec4 lens;
+ uniform vec2 center;
+ uniform vec2 effects;
+ out vec3 tint;
+ out vec2 tex;
+ flat out float kind;
+ void main(){
+ vec2 d=position.xy-center;
+ float f=dot(d,axes.yx);
+ float x=d.x*axes.x-d.y*axes.y;
+ float y=f*axes.z-position.z*axes.w;
+ float depth=f*axes.w+position.z*axes.z;
+ gl_Position=vec4(x*lens.x+lens.z,-y*lens.y+lens.w,-depth/4096.,1.);
+ tint=colour;
+ kind=attrs.x;
+ if(kind==2.)tint=mix(vec3(.066,.118,.16),colour,effects.x);
+ if(attrs.y==effects.y)tint=mix(tint,vec3(1.,.55,.18),.35);
+ tex=uv;
+ }`
+ const fs=`#version 300 es
+ precision highp float;
+ in vec3 tint;
+ in vec2 tex;
+ flat in float kind;
+ uniform sampler2D atlas;
+ uniform float pitch;
+ out vec4 pixel;
+ void main(){
+ vec3 rgb=tint;
+ if(kind==1.)rgb=texture(atlas,tex).rgb*tint;
+ pixel=vec4(rgb,1.);
+ }`
+ function shader(type,source){
+ let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s)
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+ return s}
+ let program=gl.createProgram()
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ gl.useProgram(program)
+ const loc=name=>gl.getUniformLocation(program,name),axes=loc('axes'),lens=loc('lens'),center=loc('center'),effects=loc('effects')
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0)
+ const scenes=new Map()
+ function create(mode){
+ const verts=[],cells=new Map(),W=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE))
+ let x=0,y=0,h=0
+ function paint(canvas){
+ if(cells.has(canvas))return cells.get(canvas)
+ let w=canvas.width+4,d=canvas.height+4
+ if(x+w>W){x=0;y+=h;h=0}
+ const rect=[x+2,y+2,canvas.width,canvas.height]
+ x+=w;h=Math.max(h,d);cells.set(canvas,rect);return rect}
+ const faces=[]
+ build(mode,(points,col,id=-2,texture=null,lit=false)=>{
+ let rgb=typeof col==='number'?[1-col*.7,1-col*.7,1-col*.7]:col.startsWith('#')?[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)/255):col.match(/\d+/g).slice(0,3).map(v=>+v/255)
+ if(mode&&!texture)rgb=rgb.map((v,i)=>v*.43+[.045,.082,.13][i])
+ faces.push([points,rgb,id,texture?paint(texture):null,lit])})
+ let H=Math.max(1,y+h)
+ if(H>gl.getParameter(gl.MAX_TEXTURE_SIZE))throw Error('atlas')
+ const atlas=document.createElement('canvas');atlas.width=cells.size?W:1;atlas.height=H
+ let g=atlas.getContext('2d')
+ for(let [t,[u,v,w,d]] of cells){g.drawImage(t,u-2,v-2,w+4,d+4);g.drawImage(t,u,v)}
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+ const tex=gl.getParameter(gl.TEXTURE_BINDING_2D)
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+ gl.generateMipmap(gl.TEXTURE_2D)
+ for(let [ps,rgb,id,box,lit] of faces){
+ for(let j=2;j<ps.length;j++)for(let i of [0,j-1,j]){
+ let u=0,v=0
+ if(box){u=(box[0]+.5+(i===1||i===2?box[2]-1:0))/W;v=(box[1]+.5+(i>=2?box[3]-1:0))/H}
+ verts.push(...ps[i],...rgb,u,v,box?1:lit?2:0,id,0)
+ }}
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW)
+ for(let [i,n,start] of [[0,3,0],[1,3,3],[2,2,6],[3,3,8]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,44,start*4)}
+ return {vao,tex,count:verts.length/11}
+ }
+ canvas.addEventListener('webglcontextlost',()=>{canvas.remove();onFail()})
+ base.after(canvas)
+ return function(mode,w,h,k,c,s,t,u,x,y,ox,oy,dpr,power=1,selected=-1){
+ try{
+ if(!scenes.has(mode))scenes.set(mode,create(mode))
+ let scene=scenes.get(mode)
+ let width=Math.round(w*dpr),height=Math.round(h*dpr)
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+ gl.viewport(0,0,width,height);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT)
+ gl.useProgram(program);gl.bindVertexArray(scene.vao);gl.bindTexture(gl.TEXTURE_2D,scene.tex)
+ gl.uniform4f(axes,c,s,t,u);gl.uniform4f(lens,2*k/w,2*k/h,2*ox/w-1,1-2*oy/h);gl.uniform2f(center,x,y);gl.uniform2f(effects,power,selected)
+ gl.drawArrays(gl.TRIANGLES,0,scene.count)
+ return true
+ }catch(e){console.warn(e);canvas.remove();onFail();return false}
+ }
+}
+function depthView(...args){try{return makeDepthView(...args)}catch(e){console.warn(e);return null}}
+function softView(base,build){
+ const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
+ canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+ base.after(canvas)
+ let img,pixels,depth,prev,mesh,texCache=new WeakMap()
+ const pack=(r,g,b)=>0xff000000|(b<<16)|(g<<8)|r
+ function bake(dark){
+ const set=[]
+ build(dark,(ps,col,id=-2,texture=null,lit=false)=>{
+ let color=0,tex
+ if(texture){
+ tex=texCache.get(texture)
+ if(!tex){let w=texture.width,h=texture.height;tex={w,h,p:new Uint32Array(texture.getContext('2d').getImageData(0,0,w,h).data.buffer)};texCache.set(texture,tex)}
+ }else{
+ let rgb=col.startsWith('#')?[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)):col.match(/\d+/g).slice(0,3).map(Number)
+ if(dark)rgb=rgb.map((v,i)=>v*.43+[11,21,33][i])
+ color=pack(...rgb)}
+ set.push({ps,color,id,tex,lit})
+ })
+ return set}
+ return function(dark,w,h,k,c,s,t,u,x,y,ox,oy,dpr,power=1,selected=-1){
+ if(prev!==dark){mesh=bake(dark);prev=dark}
+ const ratio=Math.min(1,dpr,Math.sqrt(1800000/(w*h))),W=Math.round(w*ratio),H=Math.round(h*ratio)
+ if(!img||canvas.width!==W||canvas.height!==H){
+ canvas.width=W;canvas.height=H;img=g.createImageData(W,H);pixels=new Uint32Array(img.data.buffer);depth=new Float32Array(W*H)}
+ pixels.fill(0);depth.fill(-Infinity)
+ k*=ratio;ox*=ratio;oy*=ratio
+ const X=new Float64Array(64),Y=new Float64Array(64),Z=new Float64Array(64)
+ for(let f of mesh){
+ const n=f.ps.length
+ let x0=W,x1=0,y0=H,y1=0
+ for(let j=0;j<n;j++){
+ let p=f.ps[j],a=p[0]-x,b=p[1]-y,d=a*s+b*c
+ X[j]=ox+k*(a*c-b*s);Y[j]=oy+k*(d*t-p[2]*u);Z[j]=d*u+p[2]*t
+ x0=Math.min(x0,X[j]);x1=Math.max(x1,X[j]);y0=Math.min(y0,Y[j]);y1=Math.max(y1,Y[j])}
+ if(x0>=W||x1<=0||y0>=H||y1<=0||n<3)continue
+ let a=X[1]-X[0],b=Y[1]-Y[0],r=X[n-1]-X[0],l=Y[n-1]-Y[0],D=a*l-b*r
+ if(Math.abs(D)<.001)continue
+ let dz1=Z[1]-Z[0],dz2=Z[n-1]-Z[0],zx=(l*dz1-b*dz2)/D,zy=(a*dz2-r*dz1)/D
+ let col=f.color
+ if(f.lit)col=pack(17+((col&255)-17)*power,30+((col>>8&255)-30)*power,41+((col>>16&255)-41)*power)
+ if(f.id===selected)col=pack(222,143,78)
+ for(let j=Math.max(0,Math.ceil(y0-.5)),end=Math.min(H,Math.ceil(y1-.5));j<end;j++){
+ let left=W,right=0
+ for(let i=0,m=n-1;i<n;m=i++)if((Y[i]>j+.5)!==(Y[m]>j+.5)){
+ let cut=X[i]+(j+.5-Y[i])*(X[m]-X[i])/(Y[m]-Y[i]);left=Math.min(left,cut);right=Math.max(right,cut)}
+ let start=Math.max(0,Math.ceil(left-.5)),stop=Math.min(W,Math.ceil(right-.5)),idx=j*W+start
+ let dy=j+.5-Y[0],z=Z[0]+(start+.5-X[0])*zx+dy*zy
+ for(let i=start;i<stop;i++,idx++,z+=zx){
+ if(z<depth[idx])continue
+ depth[idx]=z
+ if(!f.tex||f.id===selected)pixels[idx]=col
+ else{
+ let dx=i+.5-X[0],tex=f.tex
+ let tu=Math.max(0,Math.min(tex.w-1,Math.floor((dx*l-dy*r)*tex.w/D))),tv=Math.max(0,Math.min(tex.h-1,Math.floor((dy*a-dx*b)*tex.h/D)))
+ pixels[idx]=tex.p[tv*tex.w+tu]|0xff000000
+ }}}}
+ g.putImageData(img,0,0);return true}
+}
+function sceneView(base,build,onFail){
+ const useSoftware=()=>softView(base,build)
+ let view=depthView(base,build,()=>{view=useSoftware();onFail()})||useSoftware()
+ return (...args)=>view(...args)
+}
+let districtGL,waterPattern
+function makeBlocks(_,emit){
+ const boxes=data.houses.map(([r,h,m,b])=>{let xs=r.map(p=>p[0]),ys=r.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),r,h,b]})
+ for(let [ring,H,mat,B] of data.houses){
+ const bounds=boxes.find(o=>o[4]===ring)
+ const nearby=boxes.filter(o=>o!==bounds&&o[0]<bounds[2]+1&&o[2]>bounds[0]-1&&o[1]<bounds[3]+1&&o[3]>bounds[1]-1)
+ function covered([x,y,z]){
+ for(let [x0,y0,x1,y1,r,h,b] of nearby){
+ if(z>h+.12||z<b||x<x0||x>x1||y<y0||y>y1)continue
+ let hit=false
+ for(let i=0,j=r.length-1;i<r.length;j=i++){let [a,c]=r[i],[d,e]=r[j];if((c>y)!=(e>y)&&x<a+(d-a)*(y-c)/(e-c))hit=!hit}
+ if(hit)return true
+ }return false}
+
+ let roof=ring.map(p=>[...p,H]);emit(roof,palette[mat]||'#586977')
+ for(let i=0;i<ring.length;i++){
+ let a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)
+ if(L<.01)continue
+ let u=dx/L,v=dy/L
+ const pt=(d,z,r=0)=>[a[0]+u*d+v*r,a[1]+v*d-u*r,z]
+ emit([pt(0,B),pt(L,B),pt(L,H),pt(0,H)],v>.3?'#344754':u<-.4?'#263642':'#1c2a35')
+ for(let t=2;t<L-1;t+=4)for(let z=B+1;z+1.6<H-.3;z+=3.4){
+ let n=hash(z+t+a[0]+a[1]),win=(d,h)=>pt(d,h,.034)
+ const quad=[win(t-.75,z),win(t+.75,z),win(t+.75,z+1.55),win(t-.75,z+1.55)];if(nearby.length&&quad.some(covered))continue;emit(quad,n>.26?'#15222d':n<.06?'#b8d2dc':'#ffd492',-2,null,n<=.26)
+ }
+ }}
+}
+
+let demo,cam={x:410,y:608,z:Math.min(.78,innerHeight/Math.max(1.4,innerWidth/695)/850),angle:-.28,pitch:.74}
+function preview(){
+ if(loaded)return
+ $('mode').textContent='Карта города';sample=loaded=failed=true;ready=false
+ try{map?.remove()}catch{}
+ map=null
+ demo=document.createElement('canvas');$('city').replaceChildren(demo);districtGL=sceneView(demo,makeBlocks,()=>{dirty=true})
+ $('info').textContent='Обводный канал · схема района'
+ $('back').onclick=()=>panel.hidden=true
+ $('back').textContent='← Квартал'
+ let zoom=f=>{cam.z=Math.max(.23,Math.min(4,cam.z*f));dirty=true}
+ $('plus').onclick=()=>zoom(1.25);$('minus').onclick=()=>zoom(.8)
+ $('left').onclick=()=>{cam.angle-=.25;dirty=true};$('right').onclick=()=>{cam.angle+=.25;dirty=true}
+ $('tilt').onclick=()=>{cam.pitch=cam.pitch===1?.79:1;$('tilt').textContent=cam.pitch===1?'Наклонить':'Вид сверху';dirty=true}
+ $('reset').onclick=()=>{Object.assign(cam,{x:610,y:810,z:1.55,angle:-.28,pitch:.79});$('tilt').textContent='Вид сверху';dirty=true}
+ demo.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001))}
+ demo.oncontextmenu=e=>e.preventDefault()
+ let drag
+ demo.onpointerdown=e=>{drag=[e.clientX,e.clientY];demo.setPointerCapture(e.pointerId)}
+ demo.onpointerup=demo.onpointercancel=()=>drag=null
+ demo.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag[0],dy=(e.clientY-drag[1])/cam.pitch;drag=[e.clientX,e.clientY]
+ if(e.buttons===2)cam.angle+=dx*.008
+ else{let C=Math.cos(cam.angle),S=Math.sin(cam.angle),k=cam.z*Math.max(1.4,innerWidth/695);cam.x=Math.max(40,Math.min(780,cam.x-(dx*C+dy*S)/k));cam.y=Math.max(205,Math.min(980,cam.y-(dy*C-dx*S)/k))}dirty=true}
+ powerMessage();dirty=true;paintSample()
+}
+function paintSample(){
+ dirty=false
+ const w=innerWidth,h=innerHeight
+ if(demo.width!==w||demo.height!==h){demo.width=w;demo.height=h}
+ const g=demo.getContext('2d'),C=Math.cos(cam.angle),S=Math.sin(cam.angle),k=cam.z*Math.max(1.4,w/695),sn=Math.sqrt(1-cam.pitch**2)
+ function project([x,y],z=0){return {x:w/2+k*((x-cam.x)*C-(y-cam.y)*S),y:h/2+k*(((x-cam.x)*S+(y-cam.y)*C)*cam.pitch-z*sn)}}
+ function path(ps,color,width=0){g.beginPath();for(let {x,y} of ps)g.lineTo(x,y);if(width){g.lineWidth=width;g.strokeStyle=color;g.stroke()}else{g.fillStyle=color;g.fill()}}
+ const pts=p=>p.map(q=>project(q))
+ g.fillStyle='#283641';g.fillRect(0,0,w,h)
+ localStation=project([625,980]);placeMetro();path(pts([[35,0],[73,0],[72,1150],[47,1150]]),'#0a1c2b')
+ g.save();g.clip();g.globalAlpha=cfg[3]/100;if(!waterPattern){let tile=document.createElement('canvas');tile.width=tile.height=256;ripple(tile.getContext('2d'),256,256);waterPattern=g.createPattern(tile,'repeat')}g.fillStyle=waterPattern;g.fillRect(0,0,w,h);g.restore()
+ path(pts(data.park),'#203b38');path(pts(data.parking),'#38434a')
+ for(let line of data.paths)path(pts(line),'#6b736f',1.35*k)
+ for(let [x,y] of [[371,935],[500,952]])path(pts([[x-6,y-4],[x+6,y-4],[x+6,y+4],[x-6,y+4]]),'#46515b')
+ for(let tr of data.trees){let {x,y}=project(tr);g.fillStyle='#152f31';g.beginPath();g.arc(x,y,4*k,0,7);g.fill()}
+ g.lineCap='round';g.lineJoin='round';paths=[]
+ for(let arr of [data.roads,data.lanes])for(let line of arr){
+ let p=pts(line),size=arr===data.roads?11:5
+ path(p,'#52606a',(size+2)*k);path(p,cfg[7],size*k)
+ let d=[0],len=0
+ for(let i=1;i<p.length;i++){
+ let u=p[i-1],v=p[i],L=Math.hypot(u.x-v.x,u.y-v.y);d.push(len+=L)
+ for(let t=12*k;t<L;t+=35*k){
+ let x=u.x+(v.x-u.x)*t/L,y=u.y+(v.y-u.y)*t/L
+ if(x<0||x>w||y<0||y>h)continue
+ let r=12*k,G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,'#ffd991');G.addColorStop(.12,'#ffb16075');G.addColorStop(1,'#ffb16000')
+ g.globalAlpha=cfg[2]/100;g.fillStyle=G;g.fillRect(x-r,y-r,2*r,2*r);g.globalAlpha=1
+ }}
+ if(len>45)paths.push({p,d,len,seed:hash(line[0][0]+line[0][1])})
+ }
+ function rank([ring,H,m,B]){return ring.reduce((s,p)=>s+project(p).y,0)/ring.length+B*k*sn}
+ for(let [i,r] of data.pads.entries())path(pts(r),i?'#606b75':'#121b27')
+ for(let l of data.stripes)path(pts(l),'#c6b392',.52*k)
+ if(districtGL&&districtGL(false,w,h,k,C,S,cam.pitch,sn,cam.x,cam.y,w/2,h/2,Math.min(1.5,devicePixelRatio||1,Math.sqrt(3000000/(w*h))),cfg[1]/100))return
+ for(let [ring,H,mat,B] of data.houses.slice().sort((x,y)=>rank(x)-rank(y))){
+ let q=ring.map(p=>project(p,B)),top=ring.map(p=>project(p,H))
+ for(let i=0;i<ring.length;i++){let j=(i+1)%ring.length,u=q[i],v=q[j]
+ if(u.x<v.x)continue
+ path([u,v,top[j],top[i]],v.y>u.y?'#354552':'#1a2631')
+ let L=Math.hypot(ring[i][0]-ring[j][0],ring[i][1]-ring[j][1]);if(L<2||sn<.01||u.x-v.x<.6)continue;g.save();g.clip();g.transform((v.x-u.x)/L,(v.y-u.y)/L,0,-sn*k,u.x,u.y)
+ for(let t=2;t<L-1;t+=4)for(let z=1;z<H-B-1.6;z+=3.4){
+ let n=hash(z+t+ring[i][0]+ring[i][1]);g.fillStyle=n>.26?'#111e29':n<.06?'#b8d2dc':'#ffd492';g.globalAlpha=n>.26?.7:cfg[1]/100
+ g.fillRect(t-.75,z,1.5,1.55)
+ }g.restore();g.globalAlpha=1}
+ path(top,palette[mat]||'#586977');path([...top,top[0]],'#24313e',1)
+ }}
+
+let lastJunctions=''
+function connectCity(){
+ map.addSource('links',{type:'geojson',data:{type:'FeatureCollection',features:[]}})
+ for(let [id,w,col] of [['junctions-rim',10,'#505b60'],['junctions',8,cfg[7]]])map.addLayer({id,source:'links',type:'line',layout:{'line-cap':'round'},paint:{'line-color':col,'line-width':['interpolate',['exponential',2],['zoom'],10,w/32,16,w*2,20,w*32]}},'kt-street')
+}
+function stitch(){
+ if(map.getZoom()<13||!map.getBounds().contains(home.center)&&!map.getBounds().contains(geo([625,980])))return
+ const segs=[],features=[]
+ for(let f of map.querySourceFeatures('spb',{sourceLayer:'transportation'})){
+ if(!['trunk','primary','secondary','tertiary','minor'].includes(f.properties.class)||f.properties.brunnel==='tunnel')continue
+ let g=f.geometry
+ for(let line of g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[]){
+ for(let i=1;i<line.length;i++){
+ let a=line[i-1],b=line[i];if(Math.abs(a[0]-30.283)>.023||Math.abs(a[1]-59.905)>.014)continue
+ segs.push([a,b])
+ }}}
+ if(!segs.length)return
+ // Join perimeter intersections only to actual nearby street segments outside the site.
+ for(let [x,y,ux,uy] of [[84,186,0,1],[84,254,0,1],[86,952,0,1],[86,952,-1,0],[371,343,1,1],[510,550,1,1],[654,754,1,1],[777,920,1,0],[672,978,-1,-1],[616,1010,-1,0],[296,901,-1,-1]]){
+ let p=geo([x,y]),best=65,q
+ for(let [a,b] of segs){
+ let u=(a[0]-p[0])*55940,v=(a[1]-p[1])*111400,dx=(b[0]-a[0])*55940,dy=(b[1]-a[1])*111400
+ let t=Math.max(0,Math.min(1,-(u*dx+v*dy)/(dx*dx+dy*dy||1))),X=u+dx*t,Y=v+dy*t,len=Math.hypot(X,Y)
+ if(len>=best||(len>6&&(ux*X+uy*Y)<.38*len))continue
+ let test=[p[0]+X/55940,p[1]+Y/111400]
+ if(!outsideDistrict(test)||!outsideDistrict([(p[0]+test[0])/2,(p[1]+test[1])/2]))continue
+ best=len;q=test
+ }
+ if(!q||best<4)continue
+ let blocked=false
+ for(let t=0.15;t<1;t+=.1){
+ const pp=map.project(p.map((n,i)=>n+t*(q[i]-n)))
+ if(map.queryRenderedFeatures(pp,{layers:['water','roofs']}).length){blocked=true;break}}
+ if(!blocked)features.push({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[p,q]}})
+ }
+ const sig=JSON.stringify(features)
+ if(lastJunctions===sig)return
+ lastJunctions=sig;map.getSource('links').setData({type:'FeatureCollection',features})
+}
+
+const stations=[["Девяткино",1,30.442222,60.050278],["Гражданский проспект",1,30.418056,60.035],["Академическая",1,30.395833,60.0125],["Политехническая",1,30.370833,60.008611],["Площадь Мужества",1,30.366667,59.999722],["Лесная",1,30.344167,59.984722],["Выборгская",1,30.3475,59.971111],["Площадь Ленина",1,30.355833,59.955556],["Чернышевская",1,30.359722,59.944444],["Площадь Восстания",1,30.360556,59.931111],["Владимирская",1,30.347778,59.9275],["Пушкинская",1,30.329722,59.920278],["Технологический институт",1,30.318333,59.916389],["Балтийская",1,30.299444,59.907222],["Нарвская",1,30.274903,59.901208],["Кировский завод",1,30.261667,59.879444],["Автово",1,30.261389,59.867222],["Ленинский проспект",1,30.268056,59.851667],["Проспект Ветеранов",1,30.251667,59.841667],["Парнас",2,30.333889,60.066944],["Проспект Просвещения",2,30.332222,60.051389],["Озерки",2,30.321389,60.036944],["Удельная",2,30.315556,60.016667],["Пионерская",2,30.296667,60.0025],["Чёрная речка",2,30.301111,59.985],["Петроградская",2,30.311667,59.966111],["Горьковская",2,30.318611,59.956111],["Невский проспект",2,30.328333,59.935],["Сенная площадь",2,30.320278,59.926944],["Технологический институт",2,30.318333,59.916389],["Фрунзенская",2,30.317222,59.906111],["Московские ворота",2,30.317778,59.891389],["Электросила",2,30.318611,59.878889],["Парк Победы",2,30.321667,59.866389],["Московская",2,30.321944,59.851944],["Звёздная",2,30.349444,59.833056],["Купчино",2,30.375278,59.829444],["Беговая",3,30.202222,59.987222],["Зенит",3,30.211667,59.972222],["Приморская",3,30.234167,59.948333],["Василеостровская",3,30.278056,59.9425],["Гостиный двор",3,30.332778,59.933611],["Маяковская",3,30.354722,59.931389],["Площадь Александра Невского",3,30.385833,59.924167],["Елизаровская",3,30.423333,59.896667],["Ломоносовская",3,30.441667,59.877222],["Пролетарская",3,30.47,59.865],["Обухово",3,30.4575,59.848611],["Рыбацкое",3,30.5,59.830833],["Спасская",4,30.319444,59.926667],["Достоевская",4,30.346111,59.928056],["Лиговский проспект",4,30.354722,59.920556],["Площадь Александра Невского",4,30.383333,59.923333],["Новочеркасская",4,30.411667,59.928889],["Ладожская",4,30.438889,59.932222],["Проспект Большевиков",4,30.466389,59.919722],["Улица Дыбенко",4,30.483056,59.907222],["Комендантский проспект",5,30.258611,60.008333],["Старая Деревня",5,30.255,59.989167],["Крестовский остров",5,30.259444,59.971667],["Чкаловская",5,30.291944,59.960833],["Спортивная",5,30.288056,59.950278],["Адмиралтейская",5,30.315,59.935833],["Садовая",5,30.317222,59.926389],["Звенигородская",5,30.335556,59.922222],["Обводный канал",5,30.349444,59.914444],["Волковская",5,30.357778,59.895833],["Бухарестская",5,30.368611,59.883889],["Международная",5,30.378889,59.870278],["Проспект Славы",5,30.394722,59.856944],["Дунайская",5,30.411111,59.839722],["Шушары",5,30.432778,59.82]],colors=['','#ed6263','#4aabf6','#48c28d','#f69b49','#b38bee']
+const lineNames=['','Кировско-Выборгская','Московско-Петроградская','Невско-Василеостровская','Правобережная','Фрунзенско-Приморская']
+const metroGroups=[]
+for(const [name,n,x,y] of stations){
+ let g=metroGroups.find(g=>g.x===x&&g.y===y)
+ if(g)g.lines.push(n);else metroGroups.push({name,x,y,lines:[n]})
+}
+function stationName(g){return g.name+(['Чернышевская','Ладожская'].includes(g.name)?' · ремонт':'')}
+let chosen=metroGroups.find(g=>g.name==='Нарвская'),showMetro=true
+function pickMetro(g){
+ chosen=g;showMetro=true;$('visibility').checked=true
+ $('which').textContent=stationName(g)+' · '+g.lines.map(n=>'Линия '+n).join(' / ')
+ if(atlasMode||sample&&g.name!=='Нарвская'){
+ if(sample)openFlat();atlasCam={x:g.pt[0],y:g.pt[1],z:2.6};$('subway').hidden=true;placeMetro();return
+ }
+ if(sample){
+ placeMetro();$('subway').hidden=true
+ $('which').textContent+=' · '+g.y.toFixed(5)+', '+g.x.toFixed(5)
+ if(g.name==='Нарвская'){cam.x=625;cam.y=950;cam.z=1.55;dirty=true}
+ diagram();return
+ }
+ if(map){map.flyTo({center:[g.x,g.y],zoom:16.3,pitch:36,bearing:0,duration:1350});$('subway').hidden=true;placeMetro()}
+}
+function catalog(){
+ let q=$('query').value.toLowerCase().replaceAll('ё','е').trim();$('catalog').replaceChildren()
+ for(let n=1;n<6;n++){
+ let list=metroGroups.filter(g=>g.lines.includes(n)&&g.name.toLowerCase().replaceAll('ё','е').includes(q))
+ if(!list.length)continue
+ let t=document.createElement('h3');t.style.color=colors[n];t.textContent=n+' · '+lineNames[n];$('catalog').append(t)
+ for(let g of list){let b=document.createElement('button');b.textContent=stationName(g);b.onclick=()=>pickMetro(g);$('catalog').append(b)}
+ }
+ if(!$('catalog').childElementCount)$('catalog').textContent='Нет совпадений'
+}
+function diagram(){
+ let box=$('mini');box.replaceChildren()
+ for(let g of metroGroups){
+ let b=document.createElement('button');b.title=stationName(g);b.setAttribute('aria-label',g.name);b.style.cssText='left:'+((g.x-30.19)*307)+'%;top:'+((60.08-g.y)*365)+'%;background:'+colors[g.lines[0]]
+ if(g===chosen)b.className='sel'
+ b.onclick=()=>pickMetro(g);box.append(b)
+ }}
+function placeMetro(){
+ $('metro').classList.toggle('showing',showMetro);$('metro').setAttribute('aria-pressed',showMetro)
+ if(atlasMode){$('dots').hidden=!showMetro;drawPlan();return}
+
+ const w=innerWidth,h=innerHeight,used=[]
+ $('dots').hidden=!showMetro
+ if(!showMetro||!loaded)return
+ for(let g of [chosen,...metroGroups.filter(i=>i!==chosen)]){
+ let p=sample?(g.name==='Нарвская'?localStation:null):map.project([g.x,g.y])
+ let b=g.btn
+ if(!p||p.x<0||p.y<0||p.x>w||p.y>h){b.hidden=true;continue}
+ b.hidden=false;b.style.transform='translate('+Math.round(p.x-10)+'px,'+Math.round(p.y-10)+'px)'
+ let label=b.firstChild,side=p.x>w-185
+ label.style.left=side?'auto':'24px';label.style.right=side?'24px':'auto'
+ let x=p.x+(side?-165:14),y=p.y-13
+ label.hidden=g!==chosen&&!sample&&(map.getZoom()<12.4||used.some(([u,v])=>Math.abs(u-x)<163&&Math.abs(v-y)<26))
+ if(!label.hidden)used.push([x,y])
+ b.style.zIndex=g===chosen?2:1
+ b.classList.toggle('tiny',!sample&&map.getZoom()<12.4&&g!==chosen)
+ }}
+let localStation
+for(let g of metroGroups){
+ let b=g.btn=document.createElement('button');b.hidden=true;b.className='metroDot';b.title=stationName(g);b.style.background=g.lines.length===2?'linear-gradient(90deg,#ed6263 50%,#4aabf6 50%)':colors[g.lines[0]]
+ b.innerHTML='<span>'+stationName(g)+'</span>М'
+ b.onclick=()=>pickMetro(g);$('dots').append(b)
+}
+$('visibility').onchange=e=>{showMetro=e.target.checked;placeMetro();placeCrests()}
+$('query').oninput=catalog
+$('mclose').onclick=()=>$('subway').hidden=true
+$('searchM').onclick=()=>{
+ $('studio').hidden=true;$('subway').hidden=!$('subway').hidden
+ $('mini').hidden=!sample;$('overview').hidden=sample;$('which').textContent=sample?'Схема станций · городская карта недоступна':'Выбери станцию для перелета'
+ if(sample)diagram();catalog()
+}
+$('overview').onclick=()=>{if(atlasMode){atlasCam={x:850,y:650,z:1};showMetro=$('visibility').checked=true;$('subway').hidden=true;placeMetro();return}if(!map)return;showMetro=$('visibility').checked=true;$('subway').hidden=true;map.fitBounds([[30.19,59.815],[30.51,60.073]],{padding:Math.min(90,innerWidth/5),duration:1300});placeMetro()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('subway').hidden=true})
+
+const barons=[
+['Екатерина Строганова','Вентру','#C9A66B','ventrue',[1,2,18],'M16 3V29M10 10Q16 4 22 10M12 5H20M8 16L4 22H12ZM24 16L20 22H28ZM4 23Q8 28 12 23M20 23Q24 28 28 23M6 15Q16 11 26 15M11 29H21'],
+['Валентайн','Тремер','#A34458','tremere',[3,4,13],'M3 27L16 4 29 27ZM10 15H22V27H10ZM9 21H23'],
+['Чжан Вэй','Гангрел','#B47750','gangrel',[6,16],'M4 5L12 10 20 8 28 5 25 15 27 19 21 21 19 27 16 29 13 27 10 21 5 19 7 15ZM7 13L13 16 10 17ZM25 13L19 16 22 17ZM13 23H19L16 26Z'],
+['Валери','Малкавиан','#9982C4','malkavian',[7,12],'M16 2Q5 2 6 13Q7 21 15 21L13 29H19L17 21Q26 19 26 11Q26 2 16 2ZM18 2L13 10 20 9 13 20M14 11L7 9M18 12L24 15'],
+['Сергей Романов','Тореадор','#779B87','toreador',[10,14,15],'M17 29Q20 21 14 15M17 24Q7 26 5 19Q12 18 17 24M17 21Q19 15 27 15Q26 21 17 21M14 16C4 15 3 6 9 6Q11 0 17 4Q25 2 24 9Q27 14 14 16M8 7Q16 10 20 5Q19 15 13 12L10 9'],
+['Николай','Ласомбра','#9199AE','lasombra',[9],'M4 4L11 10 16 3 21 10 28 4 25 14H7ZM9 16H23L26 21 23 25 20 25 20 29H12V25L8 24 6 20ZM10 19L14 21 11 22ZM22 19L18 21 21 22ZM16 23V26'],
+['Александр Лис','Бруха','#557FA9','brujah',[5,8,11,17],'M27 16A11 11 0 1 1 5 16A11 11 0 1 1 27 16M5 3L16 29 26 3M2 13L30 10']]
+const districts=[
+['Адмиралтейский',1114193,30.298,59.918,818,700,'776,645 817,652 853,613 864,638 856,689 849,733 822,742 799,726 777,730 790,696 774,678'],
+['Василеостровский',1114252,30.258,59.941,766,630,'721,601 745,592 775,578 815,595 853,613 817,652 776,645 774,678 740,665 726,647'],
+['Выборгский',1114354,30.299,60.067,799,411,'615,302 671,278 717,298 739,318 768,307 794,332 825,313 838,359 863,394 844,435 836,495 849,565 812,547 804,480 780,447 714,425 689,359 643,350'],
+['Калининский',1114806,30.396,60.012,890,487,'863,394 901,412 913,440 955,451 968,490 949,510 919,578 887,605 861,610 849,565 836,495 844,435'],
+['Кировский',1114809,30.257,59.873,774,785,'712,741 744,704 777,730 799,726 822,742 805,781 800,836 779,885 737,882 710,838 734,799 712,781'],
+['Колпинский',337424,30.61,59.759,1100,936,'975,725 981,755 1025,757 1046,742 1082,760 1070,791 1124,837 1168,849 1181,881 1236,915 1259,967 1224,963 1217,990 1174,990 1157,1010 1124,1013 1108,986 1072,1004 1030,945 979,915 951,856 984,819'],
+['Красногвардейский',1114895,30.472,59.966,993,560,'919,578 949,510 968,490 955,451 990,476 1004,511 1051,532 1014,575 1015,611 1002,647 964,629 922,614'],
+['Красносельский',363103,30.146,59.817,674,842,'712,741 712,781 734,799 710,838 737,882 703,927 677,929 666,962 680,983 659,1016 631,1044 630,1071 655,1108 625,1110 599,1080 610,1048 588,1038 619,985 590,974 647,924 641,905 682,878 620,885 595,862 626,814 639,773 661,753'],
+['Кронштадтский',1115082,29.746,60.005,297,511,'209,453 220,441 272,462 311,469 349,488 355,513 373,538 352,552 325,537 297,510 268,505 257,481'],
+['Курортный',1115366,29.937,60.152,511,296,'30,142 51,122 101,106 132,77 164,71 196,43 238,58 250,47 271,73 292,46 311,64 310,89 344,76 353,103 381,112 412,108 454,137 449,176 488,192 525,234 573,268 572,283 615,302 643,350 689,359 714,425 644,433 590,414 551,439 513,424 522,381 490,374 496,317 477,283 440,267 414,240 364,221 308,213 226,190 149,177 126,160 89,163'],
+['Московский',338636,30.318,59.854,826,853,'822,742 849,733 862,788 881,833 886,887 925,908 901,925 936,950 920,986 892,1016 879,986 871,935 848,911 808,926 779,885 800,836 805,781'],
+['Невский',368287,30.464,59.895,966,703,'922,614 964,629 1002,647 1015,611 1026,645 1065,668 1060,700 1082,760 1046,742 1025,757 981,755 975,725 984,819 951,856 917,786 892,711 891,687 907,657'],
+['Петроградский',1114905,30.291,59.967,803,574,'739,566 765,528 812,547 849,565 861,610 853,613 815,595 775,578 745,592'],
+['Петродворцовый',367375,29.862,59.865,435,760,'193,649 229,634 298,647 340,636 352,673 394,695 424,724 463,721 517,744 558,732 604,774 639,773 626,814 595,862 551,849 502,852 484,818 421,798 398,777 337,795 314,756 278,760 270,707 216,692 224,661'],
+['Приморский',1115367,30.196,60.032,693,493,'513,424 551,439 590,414 644,433 714,425 780,447 804,480 812,547 765,528 739,566 692,555 672,520 641,534 607,519 561,524 536,505 542,470'],
+['Пушкинский',338635,30.376,59.724,927,1053,'703,927 737,882 779,885 808,926 848,911 871,935 879,986 892,1016 920,986 936,950 901,925 925,908 886,887 881,833 951,856 979,915 1030,945 1072,1004 1068,1040 1032,1040 1022,1078 990,1077 971,1129 942,1135 929,1178 886,1152 844,1162 813,1129 785,1134 744,1097 706,1130 683,1121 724,1083 696,1049 719,959 689,954'],
+['Фрунзенский',369514,30.388,59.866,894,804,'856,689 891,687 892,711 917,786 951,856 881,833 862,788 849,733'],
+['Центральный',1114902,30.36,59.936,887,646,'853,613 861,610 887,605 919,578 922,614 907,657 891,687 856,689 864,638']
+].map(([name,id,x,y,X,Y,points],i)=>({name,id,x,y,X,Y,points,owner:barons.findIndex(b=>b[4].includes(i+1)),i}))
+
+const P=$('politics'),side=$('lords'),ns='http://www.w3.org/2000/svg',asset='https://static.krcg.org/clan/v5/'
+let lord=-1,political=false,geoReady=false,working=false,geoData=null,iconsLoaded=false
+const emblem=i=>'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="'+barons[i][5]+'"/></svg>'
+function symbols(){
+ if(iconsLoaded)return;iconsLoaded=true
+ barons.forEach((b,i)=>{
+ let src=asset+b[3]+'.svg',img=new Image()
+ img.onload=()=>{
+ for(let item of document.querySelectorAll('[data-crest="'+i+'"]')){
+ if(item.namespaceURI===ns){
+ let tag=document.createElementNS(ns,'image')
+ tag.setAttribute('href',src);tag.setAttribute('x',-15);tag.setAttribute('y',-15);tag.setAttribute('width',30);tag.setAttribute('height',30);tag.style.filter='brightness(0) invert(1)'
+ item.querySelector('path').style.display='none';item.append(tag)
+ }else item.innerHTML='<img alt="" src="'+src+'">'
+ }}
+ img.src=src
+ })}
+function titleLord(i){return barons[i][0]+' · '+barons[i][1]}
+function ownership(i){return barons[i][4].map(n=>districts[n-1].name).join(', ')}
+barons.forEach(([name,clan,col,slug,ids],i)=>{
+ let b=document.createElement('button');b.style.setProperty('--baron',col)
+ b.innerHTML='<i data-crest="'+i+'">'+emblem(i)+'</i><div><b>'+name+'</b><em>'+clan+'</em></div><span class=count>'+ids.length+'</span>'
+ b.onclick=()=>{highlight(lord===i?-1:i);if(lord>=0){$('onCity').checked=true;setPolitical(true);syncCity();getGeo()}};side.append(b)
+})
+const miniEdges=new Map()
+function svg(parent,tag,atts){
+ let el=document.createElementNS(ns,tag);for(let [k,v] of Object.entries(atts))el.setAttribute(k,v)
+ parent.append(el);return el
+}
+for(let d of districts){
+ const b=barons[d.owner],el=$('land'),p=d.points.split(' ')
+ for(let i=0;i<p.length;i++){
+ let k=[p[i],p[(i+1)%p.length]].sort().join(' ')
+ if(!miniEdges.has(k))miniEdges.set(k,[])
+ miniEdges.get(k).push(d.owner)}
+ svg(el,'polygon',{points:d.points,fill:'#142331'})
+ svg(el,'polygon',{points:d.points,fill:'url(#streetsCity)'})
+ d.shape=svg(el,'polygon',{class:'zone',points:d.points,fill:b[2]})
+ svg(d.shape,'title',{}).textContent=d.name+' · '+titleLord(d.owner)
+ const seal=d.seal=svg($('seals'),'g',{transform:'translate('+d.X+' '+d.Y+')','data-crest':d.owner})
+ svg(seal,'title',{}).textContent=d.name+' · '+titleLord(d.owner)
+ svg(seal,'circle',{r:23,fill:'#0e1925',stroke:b[2],'stroke-width':2.6})
+ svg(seal,'path',{d:b[5],transform:'translate(-16 -16)',fill:'none',stroke:'#faf4e9','stroke-width':2.3,'stroke-linecap':'round','stroke-linejoin':'round'})
+ d.shape.onclick=seal.onclick=()=>{highlight(d.owner,d.name);$('onCity').checked=true;setPolitical(true);syncCity();getGeo()}
+ let btn=d.btn=document.createElement('button');btn.className='pSeal';btn.style.setProperty('--baron',b[2]);btn.title=d.name+' · '+titleLord(d.owner)
+ btn.innerHTML='<i data-crest="'+d.owner+'" style="position:absolute;inset:0;display:grid;place-items:center">'+emblem(d.owner)+'</i><span>'+d.name+'</span>'
+ btn.onclick=()=>{highlight(d.owner,d.name);powerInfo(d)}
+ $('powerPins').append(btn)
+}
+const segments=[]
+for(let [k,owners] of miniEdges){
+ let inner=owners.length>1&&owners[0]===owners[1]
+ let edge=svg($('land'),'polyline',{points:k,fill:'none','stroke-width':inner?1.6:3.4,'stroke-linecap':'round','pointer-events':'none'})
+ segments.push({edge,owners,inner})
+}
+function powerInfo(d){
+ let i=d.owner
+ $('powerCard').hidden=false
+ $('powerText').innerHTML='<b style="color:'+barons[i][2]+'">'+barons[i][0]+'</b>'+barons[i][1]+' · '+d.name+' район<p>'+ownership(i)+'</p>'
+}
+function opacityValue(){return $('bordersOnly').checked?0:Number($('opacity').value)/100}
+function highlight(i,name){
+ lord=i;let v=opacityValue()
+ $('opacityOut').value=Math.round(v*100)+'%'
+ $('opacity').disabled=$('bordersOnly').checked
+ $('diagramFoot').textContent=name?name+' район · '+barons[i][0]:i>=0?titleLord(i):'Схема владений · границы обобщены'
+ $('zoneHint').textContent=i===-1?'18 районов · выбери барона или герб':(name?name+' район · ':'')+barons[i][1]+' — '+ownership(i)
+ Array.from(side.children).forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-pressed',String(i===j))})
+ for(let d of districts){
+ let f=i<0?v:i===d.owner?Math.min(.5,v*2.35):v*.22
+ d.shape.setAttribute('fill-opacity',f)
+ d.seal.style.opacity=i<0||i===d.owner?1:.26
+ d.btn.style.opacity=i<0||i===d.owner?1:.45
+ }
+ for(let {edge,owners,inner} of segments){
+ let j=owners.includes(i)?i:owners[0]
+ edge.setAttribute('stroke',barons[j][2]);edge.setAttribute('stroke-opacity',i!==-1&&j!==i?.22:inner?.54:1)
+ }
+ syncCity()
+}
+function placeCrests(){
+ const root=$('powerPins')
+ root.hidden=!political||(!sample&&!atlasMode&&!map)
+ if(atlasMode){drawPlan();return}
+ if(sample){
+ for(let d of districts){d.btn.hidden=d.i!==0;if(d.i===0){d.btn.style.cssText='--baron:'+barons[0][2]+';left:5vw;top:19vh';d.btn.querySelector('span').hidden=false}}
+ return}
+ if(root.hidden)return
+ let z=map.getZoom(),used=showMetro?metroGroups.map(g=>map.project([g.x,g.y])):[],w=innerWidth,h=innerHeight
+ for(let d of districts.slice().sort((a,b)=>(b.owner===lord)-(a.owner===lord))){
+ let q=map.project([d.x,d.y]),btn=d.btn;if(showMetro&&used.some(p=>Math.hypot(q.x-p.x,q.y-p.y)<30)){for(let i=0;i<16;i++){let x=q.x+40*Math.cos(i*.393),y=q.y+40*Math.sin(i*.393);if(!used.some(p=>Math.hypot(x-p.x,y-p.y)<35)){q={x,y};break}}}
+ let small=z<10.65,major=[18,3,16,12,15,9,8].includes(d.i+1)
+ btn.hidden=(small&&!major)||q.x<0||q.y<0||q.x>w||q.y>h||used.some(p=>Math.hypot(q.x-p.x,q.y-p.y)<35)
+ if(btn.hidden)continue
+ used.push(q);btn.style.left=q.x+'px';btn.style.top=q.y+'px';btn.style.transform='translate(-50%,-50%)'
+ btn.querySelector('span').hidden=z<11.65
+ }}
+function syncCity(){
+ placeCrests()
+ if(!geoReady||!map)return
+ for(let id of ['powerFill','powerThin','powerStrong'])map.setLayoutProperty(id,'visibility',political?'visible':'none')
+ let v=opacityValue(),op=['==',['get','owner'],lord]
+ map.setPaintProperty('powerFill','fill-opacity',lord<0?v:['case',op,Math.min(.5,2.35*v),v*.22])
+ for(let id of ['powerThin','powerStrong'])map.setPaintProperty(id,'line-opacity',lord<0?(id==='powerThin'?.46:.96):['case',op,1,.28])
+}
+function installGeo(fc){
+ geoData=fc
+ if(!map||sample||!ready||geoReady)return
+ map.addSource('baronies',{type:'geojson',data:fc,tolerance:.25})
+ map.addLayer({id:'powerFill',type:'fill',source:'baronies',filter:['==',['get','type'],'land'],paint:{'fill-color':['get','col'],'fill-opacity':0}},'roofs')
+ for(let [id,type,size] of [['powerThin','inner',1],['powerStrong','outer',2.4]]){
+ map.addLayer({id,type:'line',source:'baronies',filter:['==',['get','type'],type],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['get','col'],'line-width':size,'line-offset':['coalesce',['get','offset'],0]}})
+ }
+ map.on('click','powerFill',e=>{
+ if(!political||!e.features.length)return
+ let d=districts[e.features[0].properties.i];highlight(d.owner,d.name);powerInfo(d)})
+ geoReady=true;syncCity();powerMessage()
+}
+function makeGeo(raw){
+ const features=[],edges=new Map()
+ for(let d of districts){
+ let r=raw.elements.find(f=>f.id===d.id&&f.type==='relation')
+ if(!r)throw Error(d.name)
+ let chain=[]
+ for(let a of r.members){
+ if(a.type!=='way'||!a.geometry||a.role==='inner')continue
+ let line=a.geometry.map(p=>[p.lon,p.lat]);chain.push(line)
+ if(!edges.has(a.ref))edges.set(a.ref,{line,ds:[]})
+ edges.get(a.ref).ds.push(d)
+ }
+ let eq=(a,b)=>a[0]===b[0]&&a[1]===b[1],rings=[]
+ while(chain.length){
+ let p=chain.pop().slice()
+ while(!eq(p[0],p.at(-1))){
+ let j=chain.findIndex(l=>eq(p.at(-1),l[0])||eq(p.at(-1),l.at(-1)))
+ if(j<0)throw Error('ring')
+ let line=chain.splice(j,1)[0].slice()
+ if(!eq(p.at(-1),line[0]))line.reverse()
+ p=p.concat(line.slice(1))
+ }
+ rings.push([p])
+ }
+ if(!rings.length)throw Error('empty')
+ features.push({type:'Feature',properties:{type:'land',owner:d.owner,i:d.i,col:barons[d.owner][2]},geometry:{type:'MultiPolygon',coordinates:rings}})
+ }
+ for(let {line,ds} of edges.values()){
+ let inner=ds.length>1&&ds[0].owner===ds[1].owner
+ for(let d of inner?ds.slice(0,1):ds)
+ features.push({type:'Feature',properties:{type:inner?'inner':'outer',offset:inner||ds.length===1?0:ds[0]===d?-1:1,owner:d.owner,col:barons[d.owner][2]},geometry:{type:'LineString',coordinates:line}})
+ }
+ return {type:'FeatureCollection',features}
+}
+let unsuccessful=false
+async function getGeo(){
+ if(geoReady||working||sample||!map||!ready)return
+ if(geoData){installGeo(geoData);return}working=true;powerMessage()
+ try{
+ let stored
+ try{stored=JSON.parse(localStorage.getItem('district18.2'))}catch{}
+ if(stored?.features?.length>18){installGeo(stored);return}
+ let query='[out:json][timeout:35];rel(id:'+districts.map(d=>d.id).join(',')+');out geom;'
+ for(let server of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+ try{let res=await fetch(server+'?data='+encodeURIComponent(query),{signal:AbortSignal.timeout(32000)})
+ if(!res.ok)continue
+ let fc=makeGeo(await res.json())
+ installGeo(fc)
+ try{localStorage.setItem('district18.2',JSON.stringify(fc))}catch{}
+ return}catch(e){console.warn(e)}
+ }
+ unsuccessful=true
+ }finally{working=false;powerMessage()}
+}
+function powerMessage(){
+ const status=atlasMode?'Схема города · положение станций условное':sample?'Автономная схема · выбери герб на плане':geoReady?'Границы города · © OpenStreetMap':working?'Загрузка границ районов…':unsuccessful?'Границы недоступны · на карте будут только гербы':'Для городского слоя нужен интернет'
+ $('powerStatus').innerHTML=status+'<br>Символы · <a href="https://static.krcg.org/clan/v5/" target="_blank" rel="noopener">KRCG</a> / резервные рисунки'
+ $('toCity').textContent=sample||atlasMode?'К схеме города':'На карту ↗'
+ $('onCity').disabled=false
+}
+function setPolitical(enable){
+ political=enable
+ $('authority').classList.toggle('showing',political);$('authority').setAttribute('aria-pressed',political)
+}
+function hidePower(){P.hidden=true}
+$('barons').onclick=()=>{
+ $('studio').hidden=$('subway').hidden=$('powerCard').hidden=true
+ P.hidden=false;symbols();powerMessage();highlight(lord);getGeo()
+}
+$('allLords').onclick=()=>highlight(-1)
+$('opacity').oninput=$('bordersOnly').onchange=()=>highlight(lord)
+$('powerClose').onclick=hidePower
+$('dismissPower').onclick=()=>{$('powerCard').hidden=true;highlight(-1)}
+$('onCity').onchange=()=>{setPolitical($('onCity').checked);syncCity();if(political)getGeo();if(!political)$('powerCard').hidden=true}
+$('toCity').onclick=()=>{
+ hidePower();if(sample)openFlat()
+ if(atlasMode){
+ if(lord>=0){let ds=districts.filter(d=>d.owner===lord),xs=ds.map(d=>d.X),ys=ds.map(d=>d.Y),dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys)
+ atlasCam={x:Math.min(...xs)+dx/2,y:Math.min(...ys)+dy/2,z:Math.min(innerWidth/(dx+140),innerHeight*.6/(dy+150))*atlasCam.z/scalePlan()}}
+ else $('reset').click()
+ }
+ setPolitical($('onCity').checked)
+ if(political)getGeo()
+ syncCity()
+ if(political&&map){
+ let box=[[29.39,59.62],[30.80,60.27]]
+ if(lord>=0){
+ let pts=districts.filter(d=>d.owner===lord)
+ let xs=pts.map(d=>d.x),ys=pts.map(d=>d.y)
+ box=[[Math.min(...xs)-.082,Math.min(...ys)-.045],[Math.max(...xs)+.082,Math.max(...ys)+.045]]
+ }
+ map.fitBounds(box,{padding:Math.min(90,innerWidth/6),duration:1250,bearing:0,pitch:0})
+ }}
+addEventListener('keydown',e=>{if(e.key==='Escape')hidePower()})
+let returnOnline=false,atlasMode=false,attempt=0,timer,busy=false,atlasCam={x:850,y:650,z:1}
+const flat=$('flat'),ctx=flat.getContext('2d')
+const stops=[
+[929,411],[914,461],[902,494],[878,503],[872,520],[829,529],[837,551],[873,582],[889,622],[894,646],[876,657],[848,681],[827,691],[799,705],[778,723],[764,752],[759,778],[756,803],[735,811],
+[781,350],[792,384],[802,414],[798,451],[778,482],[798,521],[813,568],[832,585],[863,639],[842,665],[827,691],[833,716],[837,747],[839,774],[842,794],[846,818],[861,854],[871,874],
+[654,494],[755,558],[741,619],[792,623],[868,639],[889,646],[911,671],[937,702],[955,731],[965,758],[968,791],[1006,792],
+[846,665],[881,657],[887,678],[915,671],[940,614],[968,599],[990,654],[1004,683],
+[738,464],[752,510],[769,554],[792,578],[799,588],[845,628],[838,665],[853,681],[866,704],[875,722],[889,745],[904,767],[919,792],[932,818],[942,844]]
+stations.forEach(([,n,x,y],i)=>{let g=metroGroups.find(g=>g.x===x&&g.y===y);g.pt??=stops[i]})
+function scalePlan(){return atlasCam.z*Math.min(innerWidth/440,innerHeight/700)}
+function xy([x,y]){let k=scalePlan();return [innerWidth/2+(x-atlasCam.x)*k,innerHeight*.47+(y-atlasCam.y)*k]}
+function drawPlan(){
+ if(!atlasMode)return
+ const w=innerWidth,h=innerHeight,k=scalePlan(),r=Math.min(devicePixelRatio||1,2),c=ctx
+ if(flat.width!==Math.round(w*r)||flat.height!==Math.round(h*r)){flat.width=Math.round(w*r);flat.height=Math.round(h*r)}
+ c.setTransform(r,0,0,r,0,0);c.fillStyle='#0c1926';c.fillRect(0,0,w,h)
+ c.save();c.translate(w/2,h*.47);c.scale(k,k);c.translate(-atlasCam.x,-atlasCam.y)
+ c.lineJoin=c.lineCap='round'
+ function trace(pts){c.beginPath();for(let [x,y] of pts)c.lineTo(x,y)}
+ for(let d of districts){
+ trace(d.points.split(' ').map(p=>p.split(',').map(Number)));c.closePath()
+ c.fillStyle='#1d2c38';c.fill()
+ if(political){c.fillStyle=barons[d.owner][2];c.globalAlpha=Number(d.shape.getAttribute('fill-opacity'));c.fill();c.globalAlpha=1}
+ c.strokeStyle='#405261';c.lineWidth=1/k;c.stroke()
+ }
+ if(political)for(let {edge,inner} of segments){
+ trace(edge.getAttribute('points').split(' ').map(p=>p.split(',').map(Number)))
+ c.strokeStyle=edge.getAttribute('stroke');c.globalAlpha=+edge.getAttribute('stroke-opacity');c.lineWidth=(inner?1:2)/k;c.stroke()}
+ c.globalAlpha=1
+ if(showMetro)for(let n=1;n<=5;n++){trace(stops.filter((p,i)=>stations[i][1]===n));c.strokeStyle=colors[n];c.lineWidth=2/k;c.stroke()}
+ c.restore()
+ const taken=[]
+ for(let g of [chosen,...metroGroups.filter(g=>g!==chosen)]){
+ const [x,y]=xy(g.pt),b=g.btn
+ b.hidden=!showMetro||x<0||y<0||x>w||y>h
+ if(b.hidden)continue
+ b.classList.toggle('tiny',g!==chosen&&k<2.8)
+ b.style.transform='translate('+(x-10)+'px,'+(y-10)+'px)'
+ b.firstChild.hidden=g!==chosen;b.firstChild.style.left=x>w-160?'auto':'24px';b.firstChild.style.right=x>w-160?'24px':'auto';b.style.zIndex=g===chosen?2:1
+ taken.push([x,y])}
+ for(let d of districts){
+ let [x,y]=xy([d.X,d.Y]),b=d.btn
+ b.hidden=!political||x<-15||y<-15||x>w+15||y>document.querySelector('nav').offsetTop-12
+ if(b.hidden)continue
+ let placed=false
+ for(let rad of [0,27,45,63]){
+ for(let j=0;j<12;j++){let u=x+rad*Math.cos(j*Math.PI/6),v=y+rad*Math.sin(j*Math.PI/6)
+ if(taken.some(([a,b])=>Math.hypot(u-a,v-b)<25))continue
+ if(rad){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=barons[d.owner][2];c.lineWidth=1;c.stroke()}
+ x=u;y=v;placed=true;break}if(placed)break}
+ b.hidden=!placed;taken.push([x,y],[x+10,y],[x-10,y]);b.style.left=x+'px';b.style.top=y+'px';b.style.transform='translate(-50%,-50%) scale(.82)';b.querySelector('span').hidden=true
+ }
+}
+function zoomFlat(f,x=innerWidth/2,y=innerHeight*.47){
+ let k=scalePlan();atlasCam.z=Math.max(.15,Math.min(10,atlasCam.z*f))
+ atlasCam.x+=(x-innerWidth/2)*(1/k-1/scalePlan());atlasCam.y+=(y-innerHeight*.47)*(1/k-1/scalePlan());drawPlan()
+}
+let fingers=new Map()
+flat.onpointerdown=e=>{flat.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)}
+flat.onpointerup=flat.onpointercancel=e=>fingers.delete(e.pointerId)
+flat.onpointermove=e=>{
+ let p=fingers.get(e.pointerId);if(!p)return
+ let q=[...fingers.values()].find(a=>a!==p);fingers.set(e.pointerId,e)
+ if(q){let dist=a=>Math.hypot(a.clientX-q.clientX,a.clientY-q.clientY);zoomFlat(dist(e)/Math.max(1,dist(p)),(q.clientX+e.clientX)/2,(q.clientY+e.clientY)/2)}
+ else{atlasCam.x-=(e.clientX-p.clientX)/scalePlan();atlasCam.y-=(e.clientY-p.clientY)/scalePlan();drawPlan()}
+}
+flat.onwheel=e=>{e.preventDefault();zoomFlat(Math.exp(-e.deltaY*.001),e.clientX,e.clientY)}
+addEventListener('resize',drawPlan)
+function resetCity(){
+ clearTimeout(timer);attempt++;busy=false;ready=loaded=failed=geoReady=false;paths=[];stamp='';lastJunctions=''
+ try{map?.remove()}catch{}map=null
+ $('city').replaceChildren();$('dots').hidden=true;$('powerPins').hidden=true
+ $('powerCard').hidden=true;$('subway').hidden=true
+}
+function displayMode(plan,local){
+ atlasMode=plan;sample=local;$('mode').onclick=switchView;for(let id of ['left','right','tilt','plus','minus','reset'])$(id).disabled=false
+ flat.hidden=!plan;$('city').hidden=plan
+ for(let id of ['left','right','tilt','traffic','retry'])$(id).hidden=id==='retry'?!plan:plan
+ document.querySelector('header p').textContent=local?'Санкт-Петербург　 /　 01:30':'13 ноября 2023　 /　 01:30';document.querySelector('h1').textContent=plan?'Петербург':local?'Обводный канал':'Санкт-Петербург'
+ $('mode').textContent=local?'Карта города':'Схема района'
+ $('tilt').textContent='Вид сверху'
+ $('onCity').disabled=false
+}
+function openFlat(){
+ resetCity();displayMode(true,false);loaded=true
+ $('info').textContent='Схема города · расположение условное'
+ $('plus').onclick=()=>zoomFlat(1.35);$('minus').onclick=()=>zoomFlat(.74)
+ $('reset').onclick=()=>{atlasCam={x:640,y:605,z:Math.min(innerWidth/1360,innerHeight/1770)*atlasCam.z/scalePlan()};drawPlan()}
+ placeMetro();placeCrests();drawPlan()
+}
+function startCity(){
+ resetCity();displayMode(false,false);busy=true
+ $('mode').textContent='Открыть схему города'
+ $('mode').onclick=openFlat
+ for(let id of ['left','right','tilt','plus','minus','reset'])$(id).disabled=true
+ const token=attempt
+ $('info').textContent='Загружаю 3D-город…'
+ const fallback=()=>{if(token===attempt&&!loaded)openFlat()}
+ timer=setTimeout(fallback,30000)
+ function run(){if(token!==attempt)return;try{boot()}catch(e){console.warn(e);fallback()}}
+ function load(i){
+ if(token!==attempt)return
+ if(window.maplibregl)return run()
+ let base=['https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl'][i]
+ if(!base)return fallback()
+ let css=document.createElement('link');css.rel='stylesheet';css.href=base+'.css';document.head.append(css)
+ let lib=document.createElement('script');lib.src=base+'.js'
+ let done=false;let finish=()=>{if(done)return;done=true;load(i+1)}
+ lib.onload=lib.onerror=finish;setTimeout(finish,8500);document.head.append(lib)
+ }
+ load(0)
+}
+$('retry').onclick=startCity
+$('authority').onclick=()=>{
+ setPolitical(!political);$('onCity').checked=political;symbols();syncCity()
+ if(political)getGeo();else $('powerCard').hidden=true
+}
+$('metro').onclick=()=>{showMetro=!showMetro;$('visibility').checked=showMetro;placeMetro();placeCrests()}
+$('onCity').checked=false
+highlight(-1);placeMetro()
+if(location.hash==='#kt')switchView();else startCity()
+</script></html>

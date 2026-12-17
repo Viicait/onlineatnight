@@ -341,18 +341,19 @@ function district(layers){
  for(let line of data.paths)feature('LineString',line.map(geo),'walk')
  for(let p of data.trees)feature('Point',geo(p),'tree')
  // Embed Belladonna club & large parking lot directly onto the 3D St. Petersburg city map at Sevkabel Port
- // Aligned parallel to Kozhevennaya Liniya (NE) with rear exits facing the Gulf of Finland (SW)
- const clubCenter=[30.24145,59.92442],clubScale=.34,clubRot=158*Math.PI/180,cC=Math.cos(clubRot),cS=Math.sin(clubRot)
+ // Aligned parallel to Kozhevennaya Liniya (NE) and Gulf of Finland shoreline (SW)
+ const clubCenter=[30.24118,59.92424],clubScale=.34,clubRot=141*Math.PI/180,cC=Math.cos(clubRot),cS=Math.sin(clubRot)
  const geoClub=([x,y])=>{
   const ux=(x-402)*clubScale,uy=(345-y)*clubScale
   const mx=ux*cC-uy*cS,my=ux*cS+uy*cC
   return [clubCenter[0]+mx/55800,clubCenter[1]+my/111300]
  }
  const closedClub=r=>[...r,r[0]].map(geoClub)
- const clubEdge=[[58,195],[680,195],[680,480],[58,480]]
+ // Covers the club lot and masks stray dead-end OSM service road stubs on both sides
+ const clubEdge=[[32,195],[738,195],[738,468],[32,468]]
  const clubArea={type:'Polygon',coordinates:[closedClub(clubEdge)]}
  // Slightly wider mask toward the waterfront to also hide stray OSM port structures with windows near the water
- const clubMask={type:'Polygon',coordinates:[closedClub([[35,60],[710,60],[710,486],[35,486]])]}
+ const clubMask={type:'Polygon',coordinates:[closedClub([[5,55],[745,55],[745,478],[5,478]])]}
  feature('Polygon',clubArea.coordinates,'base')
  feature('Polygon',[closedClub(belladonnaData.lawnPoly)],'park')
  feature('Polygon',[closedClub(belladonnaData.parkingPoly)],'parking')

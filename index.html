@@ -99,10 +99,25 @@ body.shot :is(header,aside,nav,#edit,#dots,#info,#pin,#powerCard,#crests,.crest,
 .floor span:last-child{height:117px;background:#364f50}
 .shot #places11,.shot #scene11,body:has(#panel:not([hidden])) #places11,body:has(#panel:not([hidden])) #scene11{display:none}
 @media(max-width:700px){#scene11{top:auto;bottom:calc(var(--bar,90px) + 52px);max-height:46dvh}#places11 button{font-size:11px}}
-#places11 button[style*="8px)"]::after{top:-4px;bottom:auto}</style>
+#places11 button[style*="8px)"]::after{top:-4px;bottom:auto}
+#timelineBar{display:inline-flex;align-items:center;gap:6px;margin-top:10px;pointer-events:auto;flex-wrap:wrap}
+#timelineBar .epBtn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;font-size:11px;letter-spacing:.6px;border-radius:999px;background:#0b1622e6;border:1px solid #ffffff24;color:#b8c8d4;backdrop-filter:blur(8px)}
+#timelineBar .epBtn.active{background:#e8bc89;color:#14202b;border-color:#f5d3a4;font-weight:600;box-shadow:0 2px 12px #e8bc8935}
+#timelineBar .epBtn.locked{opacity:.68;border-style:dashed;color:#93a6b6}
+#timelineBar .epBtn.locked:hover{opacity:.95;color:#d6e2ec;border-color:#ffffff4a}
+#timelineHint{margin-top:6px;font-size:11px;color:#e8bc89;background:#0b1622e8;border:1px solid #e8bc8944;border-radius:8px;padding:6px 10px;max-width:300px;pointer-events:auto}
+#timelineHint[hidden]{display:none}
+.belladonnaCrest{margin:10px 0 12px;border-radius:10px;overflow:hidden;border:1px solid #5a72d445;background:radial-gradient(ellipse at 50% 45%,#142042,#0a1220 75%);box-shadow:0 4px 18px #050a1880}
+.belladonnaCrest svg{display:block;width:100%;height:auto}
+.epStrip{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 10px}
+.epStrip button{padding:5px 9px;font-size:11px;border-radius:999px}
+.epStrip button.active{background:#e8bc89;color:#14202b;border-color:#f5d3a4;font-weight:600}
+.epStrip button.locked{opacity:.6;border-style:dashed}
+@media(max-width:600px){#timelineBar{margin-top:6px}#timelineBar .epBtn{padding:5px 8px;font-size:10px}}
+</style>
 <div id=places11></div><div id=scene11 hidden></div>
 <canvas id=flat hidden></canvas><div id=city></div><div id=veil></div><canvas id=air></canvas>
-<header><small>ОНЛАЙН ТОЛЬКО НОЧЬЮ</small><h1>Обводный канал</h1><p>Санкт-Петербург　 /　 01:30</p></header>
+<header><small>ОНЛАЙН ТОЛЬКО НОЧЬЮ</small><h1>Обводный канал</h1><p>Санкт-Петербург　 /　 01:30</p><div id=timelineBar role=tablist aria-label="Таймлайн хроники"></div><div id=timelineHint hidden></div></header>
 <aside><button id=plus title="Приблизить">+</button><button id=minus title="Отдалить">−</button><button id=left title="Повернуть влево">↶</button><button id=right title="Повернуть вправо">↷</button><button id=reset title="К фабрике">⌖</button></aside>
 <div id=info>Загружаю карту Петербурга…</div>
 <div id=dots></div>
@@ -325,8 +340,69 @@ function district(layers){
  for(let line of data.lanes)feature('LineString',line.map(geo),'lane')
  for(let line of data.paths)feature('LineString',line.map(geo),'walk')
  for(let p of data.trees)feature('Point',geo(p),'tree')
+ // Embed Belladonna club & large parking lot directly onto the 3D St. Petersburg city map at Sevkabel Port
+ // Aligned parallel to Kozhevennaya Liniya (NE) with rear exits facing the Gulf of Finland (SW)
+ const clubCenter=[30.24145,59.92442],clubScale=.34,clubRot=158*Math.PI/180,cC=Math.cos(clubRot),cS=Math.sin(clubRot)
+ const geoClub=([x,y])=>{
+  const ux=(x-402)*clubScale,uy=(345-y)*clubScale
+  const mx=ux*cC-uy*cS,my=ux*cS+uy*cC
+  return [clubCenter[0]+mx/55800,clubCenter[1]+my/111300]
+ }
+ const closedClub=r=>[...r,r[0]].map(geoClub)
+ const clubEdge=[[58,195],[680,195],[680,480],[58,480]]
+ const clubArea={type:'Polygon',coordinates:[closedClub(clubEdge)]}
+ // Slightly wider mask toward the waterfront to also hide stray OSM port structures with windows near the water
+ const clubMask={type:'Polygon',coordinates:[closedClub([[35,60],[710,60],[710,486],[35,486]])]}
+ feature('Polygon',clubArea.coordinates,'base')
+ feature('Polygon',[closedClub(belladonnaData.lawnPoly)],'park')
+ feature('Polygon',[closedClub(belladonnaData.parkingPoly)],'parking')
+ feature('Polygon',[closedClub(belladonnaData.plazaPoly)],'court')
+ feature('Polygon',[closedClub([[392,394],[412,394],[412,448],[392,448]])],'carpet')
+ for(let line of belladonnaData.stripes)feature('LineString',line.map(geoClub),'stripe')
+ for(let line of belladonnaData.lanes)feature('LineString',line.map(geoClub),'lane')
+ for(let line of belladonnaData.walks)feature('LineString',line.map(geoClub),'walk')
+ for(let p of belladonnaData.trees)feature('Point',geoClub(p),'tree')
+ const clubRect=(x,y,w,d)=>[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]]
+ belladonnaData.houses.forEach(([ring,render_height,m,render_min_height],idx)=>{
+  const col=idx===0?'#6a3c48':idx===1?'#4d2d37':(palette[m]||'#586977')
+  feature('Polygon',[closedClub(ring)],'house',{render_height,render_min_height,col})
+ })
+ // Front entrance facing the road: canopy, warm double-door glow, floral cobalt sign & face-control stanchions
+ feature('Polygon',[closedClub(clubRect(402,400.5,38,13))],'house',{render_height:9.8,render_min_height:8.2,col:'#2b3646'})
+ feature('Polygon',[closedClub(clubRect(402,394.6,24,1.8))],'house',{render_height:7.6,render_min_height:0,col:'#f0c882'})
+ feature('Polygon',[closedClub(clubRect(402,404.5,36,2.2))],'house',{render_height:18.5,render_min_height:10.0,col:'#3c55e8'})
+ feature('Polygon',[closedClub(clubRect(414.5,411.5,3.6,3.0))],'house',{render_height:3.2,render_min_height:0,col:'#e8be7d'})
+ for(const [sx,sy] of [[391,412],[391,422],[391,432],[413,422],[413,432]]){
+  feature('Polygon',[closedClub(clubRect(sx,sy,1.6,1.6))],'house',{render_height:2.6,render_min_height:0,col:'#e8be7d'})
+ }
+ // Adjacent buildings front entrances facing the road (smaller industrial canopies/doors)
+ for(const [ex,ey] of [[508,387],[608,396]]){
+  feature('Polygon',[closedClub(clubRect(ex,ey+2.5,16,6))],'house',{render_height:6.2,render_min_height:5.2,col:'#2a3542'})
+  feature('Polygon',[closedClub(clubRect(ex,ey,10,1.4))],'house',{render_height:4.8,render_min_height:0,col:'#d8b882'})
+ }
+ // Rear service / waterfront exits facing the Gulf of Finland
+ for(const [rx,ry] of [[402,249],[508,257],[608,256]]){
+  feature('Polygon',[closedClub(clubRect(rx,ry-2,11,5))],'house',{render_height:4.6,render_min_height:3.9,col:'#242f3a'})
+  feature('Polygon',[closedClub(clubRect(rx,ry,7,1.4))],'house',{render_height:3.8,render_min_height:0,col:'#8ea4b8'})
+ }
+ // Rear metal fire escape climbing up Belladonna's back wall to the roof (water side)
+ for(let lv=0;lv<4;lv++){
+  const z0=3.5+lv*4.8,xOff=lv%2?366:376
+  feature('Polygon',[closedClub(clubRect(371,247.2,16,4.2))],'house',{render_height:z0+.7,render_min_height:z0,col:'#526170'})
+  feature('Polygon',[closedClub(clubRect(xOff,247.2,4.5,3.2))],'house',{render_height:z0+4.8,render_min_height:z0+.7,col:'#394552'})
+ }
+ // Roof access rail/cage at top of fire escape
+ feature('Polygon',[closedClub(clubRect(371,247.4,14,3.6))],'house',{render_height:23.8,render_min_height:22.4,col:'#647484'})
+ // Benches along the public waterfront walkways to the right of the club only
+ for(const [bx,by] of belladonnaData.benches){
+  feature('Polygon',[closedClub(clubRect(bx,by,7.5,2.6))],'house',{render_height:1.4,render_min_height:0,col:'#7c6552'})
+ }
+ for(const [cx,cy,cw,cd,col,vip] of belladonnaData.parkedCars){
+  feature('Polygon',[closedClub(clubRect(cx,cy,cw,cd))],'house',{render_height:2.2,render_min_height:0,col:vip?'#303e52':'#232d3a'})
+ }
+ feature('Point',geoClub([402,408]),'clubglow')
  let buildings=layers.pop()
- buildings.filter=['>', ['distance',area],0]
+ buildings.filter=['all',['>',['distance',area],0],['>',['distance',clubMask],0]]
  function put(id,kind,type,paint){layers.push({id:'kt-'+id,source:'kt',type,...(type==='line'?{layout:{'line-cap':'round','line-join':'round'}}:{}),filter:['==',['get','kind'],kind],paint})}
  for(let [id,col] of [['base','#283641'],['park','#203b38'],['parking','#38434a']])put(id,id,'fill',{'fill-color':col})
  for(let [id,size] of [['walk',1.45],['lane',5.5],['street',10]]){
@@ -334,6 +410,8 @@ function district(layers){
  let width=size+(rim?1.8:0)
  put(id+(rim?'-rim':''),id,'line',{'line-color':rim?'#505b60':id==='walk'?'#6a716f':cfg[7],'line-width':['interpolate',['exponential',2],['zoom'],10,width/32,16,width*2,20,width*32]})}}
  put('court','court','fill',{'fill-color':'#606b75'})
+ put('carpet','carpet','fill',{'fill-color':'#68283c'})
+ put('clubglow','clubglow','circle',{'circle-color':'#5b74ff','circle-blur':1,'circle-opacity':.45,'circle-radius':['interpolate',['linear'],['zoom'],13,6,17,34,19,64],'circle-pitch-alignment':'map'})
  put('ramp','ramp','fill',{'fill-color':'#121b27'})
  put('stripe','stripe','line',{'line-color':'#c6b392','line-width':['interpolate',['linear'],['zoom'],14,.24,16,.85,19,3]})
  put('trees','tree','circle',{'circle-color':'#173530','circle-radius':['interpolate',['exponential',2],['zoom'],12,.5,16,7,20,112],'circle-pitch-alignment':'map'})
@@ -341,12 +419,15 @@ function district(layers){
  put('houses','house','fill-extrusion',{'fill-extrusion-color':['get','col'],'fill-extrusion-base':['get','render_min_height'],'fill-extrusion-height':['get','render_height']})
  return {type:'geojson',data:{type:'FeatureCollection',features:feats},maxzoom:18,tolerance:0}
 }
-function switchView(){
- if(sample){if(returnOnline)startCity();else openFlat();return}
- returnOnline=!!map&&!atlasMode&&loaded
- resetCity();displayMode(false,true);preview();placeCrests()
+function switchView(sceneName){
+ const target=typeof sceneName==='string'?sceneName:''
+ if(sample&&!target){if(returnOnline)startCity();else openFlat();return}
+ if(!sample)returnOnline=!!map&&!atlasMode&&loaded
+ sampleScene=target||'kt'
+ resetCity();displayMode(false,true);preview(sampleScene);placeCrests()
 }
-$('mode').onclick=switchView
+function openBelladonna(){card11.hidden=true;hidePower();$('subway').hidden=true;$('studio').hidden=true;switchView('belladonna')}
+$('mode').onclick=()=>switchView()
 function outsideDistrict(p){
  let yes=false,r=area.coordinates[0]
  for(let i=1;i<r.length;i++){let [x,y]=r[i-1],[u,v]=r[i];if((y>p[1])!==(v>p[1])&&p[0]<(u-x)*(p[1]-y)/(v-y)+x)yes=!yes}
@@ -522,7 +603,237 @@ function sceneView(base,build,onFail){
  let view=depthView(base,build,()=>{view=useSoftware();onFail()})||useSoftware()
  return (...args)=>view(...args)
 }
-let districtGL,waterPattern
+let districtGL,waterPattern,sampleScene='kt',localBelladonna=null
+const belladonnaData=(()=>{
+ const rect=(x,y,w,d)=>[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]]
+ const houses=[
+  // Main club "Belladonna" corner historic brick factory hall
+  [rect(402,322,126,144),23,'brick',0],
+  // Subtle stepped loft roof penthouse / skylight volume on club roof
+  [rect(402,315,78,66),27,'dark',23],
+  // Adjacent Sevkabel Port industrial wings to the right (unlabeled, no spoilers)
+  [rect(508,322,82,128),18,'dark',0],
+  [rect(608,326,112,138),21,'brick',0],
+  // Guard booth / parking control kiosk at parking entry
+  [rect(294,452,14,12),5.5,'dark',0],
+ ]
+ const parkingPoly=[[88,248],[318,248],[318,458],[88,458]]
+ const lawnPoly=[[68,198],[330,198],[330,244],[68,244]]
+ const plazaPoly=[[324,394],[482,394],[482,456],[324,456]]
+ const promenadePoly=[[0,162],[760,162],[760,214],[0,214]]
+ const waterPoly=[[0,0],[760,0],[760,162],[0,162]]
+ const roads=[
+  [[0,486],[760,486]],
+  [[62,214],[62,580]],
+  [[705,214],[705,580]],
+ ]
+ const lanes=[
+  // Smooth drop-off bay connecting cleanly to Kozhevennaya Liniya at both ends
+  [[322,486],[344,456],[460,456],[482,486]],
+  // Closed internal parking circulation loop with single clean entry from Kozhevennaya Liniya
+  [[272,486],[272,264],[124,264],[124,452],[272,452]],
+  [[198,452],[198,264]],
+ ]
+ // Pedestrian walkways & benches only by the public space to the right of the club
+ const walks=[
+  [[476,232],[672,232]],
+  [[508,257],[508,214]],
+  [[608,256],[608,214]],
+  [[476,214],[672,214]],
+ ]
+ const benches=[[494,218],[526,218],[566,218],[594,218],[628,218],[656,218]]
+ const stripes=[]
+ // Parking bay lines (3 neat double/single rows, VIP row closest to club)
+ for(let y=266;y<=434;y+=14){
+  stripes.push([[94,y],[114,y]])
+  stripes.push([[134,y],[158,y]])
+  stripes.push([[166,y],[190,y]])
+  stripes.push([[208,y],[232,y]])
+  stripes.push([[240,y],[264,y]])
+  if(y<=420)stripes.push([[284,y],[310,y]]) // VIP row closest to entrance
+ }
+ // Parked luxury/executive cars [x,y,w,d,col,vip]
+ const parkedCars=[]
+ const carPalette=['#18202a','#232c38','#1b2530','#2d2530','#343c46','#151b24']
+ const slots=[
+  [104,273],[104,301],[104,329],[104,371],[104,413],
+  [146,273],[146,287],[146,315],[146,343],[146,385],[146,413],
+  [178,287],[178,315],[178,357],[178,399],[178,427],
+  [220,273],[220,301],[220,329],[220,357],[220,385],[220,413],
+  [252,273],[252,287],[252,315],[252,343],[252,371],[252,399],
+  // VIP row near entrance (almost full with sleek dark cars)
+  [297,287],[297,301],[297,329],[297,343],[297,357],[297,371],[297,385],[297,399],[297,413],
+ ]
+ slots.forEach(([x,y],i)=>parkedCars.push([x,y,15,7.2,carPalette[i%carPalette.length],x>280]))
+ const trees=[
+  // Quiet coastal park trees between the parking lot and the Gulf of Finland
+  [92,212],[122,226],[154,210],[186,228],[218,212],[252,226],[284,210],[312,224],
+  // Trees along the public waterfront space to the right of the club
+  [478,204],[532,204],[585,204],[648,204],
+  [334,404],[470,404],[328,448],[476,448],
+  [92,468],[145,468],[205,468],[520,468],[590,468],[655,468]
+ ]
+ return {houses,parkingPoly,lawnPoly,plazaPoly,promenadePoly,waterPoly,roads,lanes,walks,benches,stripes,parkedCars,trees}
+})()
+let belladonnaSignCanvas=null
+function getBelladonnaSign(){
+ if(belladonnaSignCanvas)return belladonnaSignCanvas
+ const c=document.createElement('canvas');c.width=512;c.height=160
+ const g=c.getContext('2d')
+ // Midnight plaque with soft indigo-violet aura
+ const bg=g.createRadialGradient(256,80,20,256,80,250)
+ bg.addColorStop(0,'#172245');bg.addColorStop(.55,'#0f182e');bg.addColorStop(1,'#090f1d')
+ g.fillStyle=bg;g.fillRect(0,0,512,160)
+ g.strokeStyle='#d7b175';g.lineWidth=3.5;g.strokeRect(7,7,498,146)
+ g.strokeStyle='#5a72e866';g.lineWidth=1.5;g.strokeRect(14,14,484,132)
+ // Stylized Delphinium Belladonna flower stalks (cobalt/indigo-violet blossoms)
+ function drawBlossom(x,y,r,rot){
+  g.save();g.translate(x,y);g.rotate(rot)
+  const glow=g.createRadialGradient(0,0,0,0,0,r*1.9)
+  glow.addColorStop(0,'#5d76ff66');glow.addColorStop(1,'#2840c800')
+  g.fillStyle=glow;g.beginPath();g.arc(0,0,r*1.9,0,Math.PI*2);g.fill()
+  for(let k=0;k<5;k++){
+   const a=k*Math.PI*2/5-Math.PI/2
+   g.save();g.rotate(a)
+   g.fillStyle=k%2?'#324ce0':'#4962f5'
+   g.beginPath();g.ellipse(0,-r*.62,r*.44,r*.64,0,0,Math.PI*2);g.fill()
+   g.fillStyle='#8ca0ff88'
+   g.beginPath();g.ellipse(0,-r*.52,r*.18,r*.34,0,0,Math.PI*2);g.fill()
+   g.restore()
+  }
+  g.fillStyle='#e5e8ff';g.beginPath();g.arc(0,0,r*.24,0,Math.PI*2);g.fill()
+  g.restore()
+ }
+ function drawStalk(flip){
+  g.save();if(flip){g.translate(512,0);g.scale(-1,1)}
+  g.strokeStyle='#3d6f5c';g.lineWidth=2.6;g.lineCap='round'
+  g.beginPath();g.moveTo(46,144);g.quadraticCurveTo(54,84,82,28);g.stroke()
+  g.beginPath();g.moveTo(64,144);g.quadraticCurveTo(60,104,44,68);g.stroke()
+  // Small botanical leaves
+  g.fillStyle='#2f5d4e'
+  for(const [lx,ly,a] of [[52,126,-.6],[62,110,.5],[48,92,-.7],[70,66,.4]]){
+   g.save();g.translate(lx,ly);g.rotate(a);g.beginPath();g.ellipse(0,0,10,3.6,0,0,Math.PI*2);g.fill();g.restore()
+  }
+  // Delphinium Belladonna blossoms rising along the stalk
+  const blooms=[[52,122,10,.2],[66,104,11,-.3],[48,84,9.5,.4],[68,74,11.5,-.2],[58,54,9,.5],[76,46,10,-.1],[82,28,7.5,.3],[42,66,7.5,-.5]]
+  for(const [bx,by,br,rot] of blooms)drawBlossom(bx,by,br,rot)
+  g.restore()
+ }
+ drawStalk(false);drawStalk(true)
+ // Subtle floral accent blossoms arching above center
+ drawBlossom(210,28,5.5,.2);drawBlossom(302,28,5.5,-.2)
+ // Champagne-gold serif lettering "BELLADONNA"
+ g.save()
+ g.textAlign='center';g.textBaseline='middle'
+ g.shadowColor='#ffb85c';g.shadowBlur=16
+ g.fillStyle='#f9dca2'
+ g.font='600 44px Georgia, serif'
+ g.fillText('BELLADONNA',256,82)
+ g.shadowBlur=0
+ g.strokeStyle='#e8bc8988';g.lineWidth=1.2
+ g.beginPath();g.moveTo(148,116);g.lineTo(240,116);g.moveTo(272,116);g.lineTo(364,116);g.stroke()
+ g.fillStyle='#788eff'
+ g.beginPath();g.moveTo(256,110);g.lineTo(262,116);g.lineTo(256,122);g.lineTo(250,116);g.closePath();g.fill()
+ g.restore()
+ belladonnaSignCanvas=c
+ return c
+}
+function makeBelladonnaBlocks(_,emit){
+ const rect=(x,y,w,d)=>[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]]
+ const box=(x,y,w,d,B,H,roofCol,wallA='#263642',wallB='#1b2733',lit=false)=>{
+  const r=rect(x,y,w,d)
+  emit(r.map(p=>[...p,H]),roofCol,-2,null,lit)
+  for(let i=0;i<4;i++){
+   let a=r[i],b=r[(i+1)%4]
+   emit([[a[0],a[1],B],[b[0],b[1],B],[b[0],b[1],H],[a[0],a[1],H]],i%2?wallB:wallA,-2,null,lit)
+  }
+ }
+ // Main & adjacent buildings
+ for(let idx=0;idx<belladonnaData.houses.length;idx++){
+  const [ring,H,mat,B]=belladonnaData.houses[idx]
+  const isClub=idx===0
+  const roofCol=isClub?'#52323b':palette[mat]||'#586977'
+  emit(ring.map(p=>[...p,H]),roofCol)
+  for(let i=0;i<ring.length;i++){
+   let a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)
+   if(L<.01)continue
+   let u=dx/L,v=dy/L
+   const pt=(d,z,r=0)=>[a[0]+u*d+v*r,a[1]+v*d-u*r,z]
+   const wallCol=isClub?(v>.3?'#4a3239':u<-.4?'#3a272f':'#2d1f28'):(v>.3?'#344754':u<-.4?'#263642':'#1c2a35')
+   emit([pt(0,B),pt(L,B),pt(L,H),pt(0,H)],wallCol)
+   const isFrontClub=isClub&&i===2 // south facade (y=394)
+   const step=isClub?8:5.5
+   for(let t=4;t<L-3;t+=step)for(let z=B+2.2;z+2.2<H-1.2;z+=4.6){
+    // Leave clean entrance/signage zone on the front facade of Belladonna
+    if(isFrontClub&&t>34&&t<92&&z<17)continue
+    let n=hash(z+t+a[0]+a[1]),win=(d,h)=>pt(d,h,.05)
+    const ww=isClub?1.55:0.9,wh=isClub?2.5:1.65
+    const quad=[win(t-ww,z),win(t+ww,z),win(t+ww,z+wh),win(t-ww,z+wh)]
+    const litWin=isClub?(n<.52):(n<=.24)
+    const winCol=!litWin?'#141f2b':isClub?(n<.16?'#7b8eff':'#ffcf85'):(n<.06?'#b8d2dc':'#ffd492')
+    emit(quad,winCol,-2,null,litWin)
+   }
+  }
+ }
+ // Grand double doors on the south facade of Belladonna (y=394, centered at x=402)
+ // Warm glowing portal frame
+ emit([[388,394.15,0],[416,394.15,0],[416,394.15,8.2],[388,394.15,8.2]],'#22161d')
+ // Left & right tall mahogany/bronze double doors
+ emit([[390.5,394.3,0],[401.2,394.3,0],[401.2,394.3,7.3],[390.5,394.3,7.3]],'#45282c')
+ emit([[402.8,394.3,0],[413.5,394.3,0],[413.5,394.3,7.3],[402.8,394.3,7.3]],'#45282c')
+ // Tall vertical frosted glass / warm interior glow panels inside each double door
+ emit([[392.4,394.45,1.2],[399.3,394.45,1.2],[399.3,394.45,6.5],[392.4,394.45,6.5]],'#ffd694',-2,null,true)
+ emit([[404.7,394.45,1.2],[411.6,394.45,1.2],[411.6,394.45,6.5],[404.7,394.45,6.5]],'#ffd694',-2,null,true)
+ // Brass handles
+ emit([[400.1,394.6,2.8],[400.8,394.6,2.8],[400.8,394.6,4.2],[400.1,394.6,4.2]],'#f0c882',-2,null,true)
+ emit([[403.2,394.6,2.8],[403.9,394.6,2.8],[403.9,394.6,4.2],[403.2,394.6,4.2]],'#f0c882',-2,null,true)
+ // Architectural entrance canopy / marquee cantilevered over double doors
+ box(402,400.5,38,13,8.2,9.7,'#232c37','#333f4d','#182029')
+ // Warm brass trim along front edge of canopy
+ emit([[383,407.1,8.3],[421,407.1,8.3],[421,407.1,9.0],[383,407.1,9.0]],'#f2c985',-2,null,true)
+ // Two slim architectural pillars supporting the canopy corners
+ box(385.5,405.5,1.6,1.6,0,8.2,'#2f3945','#3c4756','#1c242e')
+ box(418.5,405.5,1.6,1.6,0,8.2,'#2f3945','#3c4756','#1c242e')
+ // Illuminated "BELLADONNA" floral sign mounted above the canopy!
+ box(402,404.2,36,1.6,10.0,21.2,'#1d2635','#2a3446','#121926')
+ emit([[384.5,405.2,21.0],[419.5,405.2,21.0],[419.5,405.2,10.2],[384.5,405.2,10.2]],'#ffffff',-2,getBelladonnaSign(),false)
+ // Face control: host/security podium right beside entrance + brass stanchions with velvet ropes
+ box(414.5,411.5,3.2,2.6,0,3.2,'#3a252c','#4c333b','#24161b')
+ emit([[413.4,412.9,3.3],[415.6,412.9,3.3],[415.6,412.9,3.9],[413.4,412.9,3.9]],'#ffd796',-2,null,true)
+ // Stanchion posts forming the VIP entry corridor
+ for(const [sx,sy] of [[391,412],[391,422],[391,432],[413,422],[413,432]]){
+  box(sx,sy,1.0,1.0,0,2.6,'#e8be7d','#c89e5e','#8a6b3d')
+ }
+ // Velvet ropes between stanchions
+ emit([[391,412,1.9],[391,422,1.9],[391,422,2.3],[391,412,2.3]],'#8a2842')
+ emit([[391,422,1.9],[391,432,1.9],[391,432,2.3],[391,422,2.3]],'#8a2842')
+ emit([[413,422,1.9],[413,432,1.9],[413,432,2.3],[413,422,2.3]],'#8a2842')
+ // Adjacent buildings front entrances facing the road + rear exits facing the waterfront
+ for(const [ex,ey] of [[508,387],[608,396]]){
+  box(ex,ey+2.8,15,5.5,5.0,6.0,'#242e3a','#303c4a','#18202a')
+  emit([[ex-4.5,ey+.2,0],[ex+4.5,ey+.2,0],[ex+4.5,ey+.2,4.8],[ex-4.5,ey+.2,4.8]],'#d8b680',-2,null,true)
+ }
+ for(const [rx,ry] of [[402,249.6],[508,257.6],[608,256.6]]){
+  box(rx,ry-2.2,10,4.2,3.8,4.5,'#232d38','#2e3a48','#182029')
+  emit([[rx-3.2,ry-.15,0],[rx+3.2,ry-.15,0],[rx+3.2,ry-.15,3.6],[rx-3.2,ry-.15,3.6]],'#9ab3c7',-2,null,true)
+ }
+ // Rear metal fire escape climbing up Belladonna's back wall to the roof
+ for(let lv=0;lv<4;lv++){
+  const z0=3.5+lv*4.8,xOff=lv%2?366:376
+  box(371,247.4,15,4.0,z0,z0+.7,'#596978','#455260','#2c3640')
+  box(xOff,247.4,4.2,3.0,z0+.7,z0+4.8,'#424f5c','#323d48','#222b34')
+ }
+ box(371,247.5,14,3.4,22.4,23.6,'#677888','#4d5b69','#313c47')
+ // Benches along the public waterfront walkways to the right of the club
+ for(const [bx,by] of belladonnaData.benches){
+  box(bx,by,7.2,2.4,0,1.4,'#846b56','#645040','#47382c')
+ }
+ // Parked cars rendered as clean low-profile 3D dark executive silhouettes
+ for(const [cx,cy,cw,cd,col,vip] of belladonnaData.parkedCars){
+  box(cx,cy,cw,cd,0,2.2,vip?'#2a3546':col,'#1d2633','#131a24')
+  box(cx-0.8,cy,cw*.56,cd*.82,2.2,3.5,'#354457','#222e3d','#161f2b')
+ }
+}
 function makeBlocks(_,emit){
  const boxes=data.houses.map(([r,h,m,b])=>{let xs=r.map(p=>p[0]),ys=r.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),r,h,b]})
  for(let [ring,H,mat,B] of data.houses){
@@ -551,20 +862,35 @@ function makeBlocks(_,emit){
 }
 
 let demo,cam={x:410,y:608,z:Math.min(.78,innerHeight/Math.max(1.4,innerWidth/695)/850),angle:-.28,pitch:.74}
-function preview(){
+function preview(scene='kt'){
  if(loaded)return
+ sampleScene=scene
+ const isClub=scene==='belladonna'
  $('mode').textContent='Карта города';sample=loaded=failed=true;ready=false
  try{map?.remove()}catch{}
  map=null
- demo=document.createElement('canvas');$('city').replaceChildren(demo);districtGL=sceneView(demo,makeBlocks,()=>{dirty=true})
- $('info').textContent='Обводный канал · схема района'
+ demo=document.createElement('canvas');$('city').replaceChildren(demo)
+ districtGL=sceneView(demo,isClub?makeBelladonnaBlocks:makeBlocks,()=>{dirty=true})
+ if(isClub){
+  Object.assign(cam,{x:348,y:362,z:Math.min(1.18,innerHeight/Math.max(1.4,innerWidth/695)/510),angle:-.22,pitch:.74})
+  document.querySelector('h1').textContent='Белладона'
+  document.querySelector('header p').textContent='Севкабель Порт　 /　 01:30'
+  $('info').textContent='Севкабель Порт · клуб «Белладона»'
+ }else{
+  Object.assign(cam,{x:410,y:608,z:Math.min(.78,innerHeight/Math.max(1.4,innerWidth/695)/850),angle:-.28,pitch:.74})
+  $('info').textContent='Обводный канал · схема района'
+ }
  $('back').onclick=()=>panel.hidden=true
  $('back').textContent='← Квартал'
  let zoom=f=>{cam.z=Math.max(.23,Math.min(4,cam.z*f));dirty=true}
  $('plus').onclick=()=>zoom(1.25);$('minus').onclick=()=>zoom(.8)
  $('left').onclick=()=>{cam.angle-=.25;dirty=true};$('right').onclick=()=>{cam.angle+=.25;dirty=true}
  $('tilt').onclick=()=>{cam.pitch=cam.pitch===1?.79:1;$('tilt').textContent=cam.pitch===1?'Наклонить':'Вид сверху';dirty=true}
- $('reset').onclick=()=>{Object.assign(cam,{x:610,y:810,z:1.55,angle:-.28,pitch:.79});$('tilt').textContent='Вид сверху';dirty=true}
+ $('reset').onclick=()=>{
+  if(sampleScene==='belladonna')Object.assign(cam,{x:348,y:362,z:Math.min(1.18,innerHeight/Math.max(1.4,innerWidth/695)/510),angle:-.22,pitch:.74})
+  else Object.assign(cam,{x:610,y:810,z:1.55,angle:-.28,pitch:.79})
+  $('tilt').textContent='Вид сверху';dirty=true
+ }
  demo.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001))}
  demo.oncontextmenu=e=>e.preventDefault()
  let drag
@@ -572,10 +898,65 @@ function preview(){
  demo.onpointerup=demo.onpointercancel=()=>drag=null
  demo.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag[0],dy=(e.clientY-drag[1])/cam.pitch;drag=[e.clientX,e.clientY]
  if(e.buttons===2)cam.angle+=dx*.008
- else{let C=Math.cos(cam.angle),S=Math.sin(cam.angle),k=cam.z*Math.max(1.4,innerWidth/695);cam.x=Math.max(40,Math.min(780,cam.x-(dx*C+dy*S)/k));cam.y=Math.max(205,Math.min(980,cam.y-(dy*C-dx*S)/k))}dirty=true}
+ else{let C=Math.cos(cam.angle),S=Math.sin(cam.angle),k=cam.z*Math.max(1.4,innerWidth/695);cam.x=Math.max(40,Math.min(780,cam.x-(dx*C+dy*S)/k));cam.y=Math.max(120,Math.min(980,cam.y-(dy*C-dx*S)/k))}dirty=true}
  powerMessage();dirty=true;paintSample()
 }
+function paintBelladonna(){
+ dirty=false
+ const w=innerWidth,h=innerHeight
+ if(demo.width!==w||demo.height!==h){demo.width=w;demo.height=h}
+ const g=demo.getContext('2d'),C=Math.cos(cam.angle),S=Math.sin(cam.angle),k=cam.z*Math.max(1.4,w/695),sn=Math.sqrt(1-cam.pitch**2)
+ function project([x,y],z=0){return {x:w/2+k*((x-cam.x)*C-(y-cam.y)*S),y:h/2+k*(((x-cam.x)*S+(y-cam.y)*C)*cam.pitch-z*sn)}}
+ function path(ps,color,width=0){g.beginPath();for(let {x,y} of ps)g.lineTo(x,y);if(width){g.lineWidth=width;g.strokeStyle=color;g.stroke()}else{g.fillStyle=color;g.fill()}}
+ const pts=p=>p.map(q=>project(q))
+ g.fillStyle='#24313c';g.fillRect(0,0,w,h)
+ localBelladonna=project([402,388],26);localStation=null;placeMetro()
+ // Gulf of Finland water with ripple reflections
+ path(pts(belladonnaData.waterPoly),'#081726')
+ g.save();g.clip();g.globalAlpha=cfg[3]/100
+ if(!waterPattern){let tile=document.createElement('canvas');tile.width=tile.height=256;ripple(tile.getContext('2d'),256,256);waterPattern=g.createPattern(tile,'repeat')}
+ g.fillStyle=waterPattern;g.fillRect(0,0,w,h);g.restore()
+ // Waterfront promenade, quiet coastal lawn beside parking, paved entrance plaza & large parking lot
+ path(pts(belladonnaData.promenadePoly),'#2c3944')
+ path(pts(belladonnaData.lawnPoly),'#1e3633')
+ path(pts(belladonnaData.parkingPoly),'#2d3842')
+ path(pts(belladonnaData.plazaPoly),'#333d47')
+ // Subtle dark velvet carpet / stone runner leading to Belladonna double doors
+ path(pts([[392,394],[412,394],[412,448],[392,448]]),'#4a2330')
+ // Roads & drop-off lanes
+ g.lineCap='round';g.lineJoin='round';paths=[]
+ for(let arr of [belladonnaData.roads,belladonnaData.lanes])for(let line of arr){
+  let p=pts(line),size=arr===belladonnaData.roads?12:6
+  path(p,'#52606a',(size+2)*k);path(p,cfg[7],size*k)
+  let d=[0],len=0
+  for(let i=1;i<p.length;i++){
+   let u=p[i-1],v=p[i],L=Math.hypot(u.x-v.x,u.y-v.y);d.push(len+=L)
+   for(let t=16*k;t<L;t+=42*k){
+    let x=u.x+(v.x-u.x)*t/L,y=u.y+(v.y-u.y)*t/L
+    if(x<0||x>w||y<0||y>h)continue
+    let r=13*k,G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,'#ffd991');G.addColorStop(.14,'#ffb16075');G.addColorStop(1,'#ffb16000')
+    g.globalAlpha=cfg[2]/100;g.fillStyle=G;g.fillRect(x-r,y-r,2*r,2*r);g.globalAlpha=1
+   }
+  }
+  if(len>45&&arr===belladonnaData.roads)paths.push({p,d,len,seed:hash(line[0][0]+line[0][1])})
+ }
+ // Parking bay stripes & public waterfront pedestrian paths (right of the club)
+ for(let l of belladonnaData.stripes)path(pts(l),'#c6b392',.6*k)
+ for(let l of belladonnaData.walks)path(pts(l),'#6b736f',2.0*k)
+ // Warm golden architectural glow spilling onto the entrance plaza + subtle cobalt-indigo floral glow
+ for(const [gx,gy,rad,col] of [[402,406,24,'#ffcf85'],[372,398,14,'#ffbe70'],[432,398,14,'#ffbe70'],[402,418,18,'#6a82ff'],[296,350,18,'#ffd991'],[175,350,20,'#ffd991'],[175,268,18,'#ffd991']]){
+  let {x,y}=project([gx,gy]),r=rad*k
+  let G=g.createRadialGradient(x,y,0,x,y,r)
+  G.addColorStop(0,col+'cc');G.addColorStop(.35,col+'44');G.addColorStop(1,col+'00')
+  g.globalAlpha=cfg[2]/100;g.fillStyle=G;g.fillRect(x-r,y-r,2*r,2*r);g.globalAlpha=1
+ }
+ // Trees
+ for(let tr of belladonnaData.trees){let {x,y}=project(tr);g.fillStyle='#152f31';g.beginPath();g.arc(x,y,4.4*k,0,7);g.fill()}
+ // Render 3D buildings, canopy, double doors, floral sign, face control, and parked cars
+ if(districtGL&&districtGL(false,w,h,k,C,S,cam.pitch,sn,cam.x,cam.y,w/2,h/2,Math.min(1.5,devicePixelRatio||1,Math.sqrt(3000000/(w*h))),cfg[1]/100))return
+}
 function paintSample(){
+ if(sampleScene==='belladonna')return paintBelladonna()
  dirty=false
  const w=innerWidth,h=innerHeight
  if(demo.width!==w||demo.height!==h){demo.width=w;demo.height=h}
@@ -853,7 +1234,8 @@ function placeCrests(){
  root.hidden=!political||(!sample&&!atlasMode&&!map)
  if(atlasMode){drawPlan();return}
  if(sample){
- for(let d of districts){d.btn.hidden=d.i!==0;if(d.i===0){d.btn.style.cssText='--baron:'+barons[0][2]+';left:5vw;top:19vh';d.btn.querySelector('span').hidden=false}}
+ const targetName=sampleScene==='belladonna'?'Василеостровский':'Адмиралтейский'
+ for(let d of districts){const match=d.name===targetName;d.btn.hidden=!match;if(match){d.btn.style.cssText='--baron:'+barons[d.owner][2]+';left:5vw;top:24vh';d.btn.querySelector('span').hidden=false}}
  return}
  if(root.hidden)return
  let z=map.getZoom(),used=showMetro?metroGroups.map(g=>map.project([g.x,g.y])):[],w=innerWidth,h=innerHeight
@@ -1057,7 +1439,7 @@ function resetCity(){
  $('powerCard').hidden=true;$('subway').hidden=true
 }
 function displayMode(plan,local){marks11.hidden=true;
- atlasMode=plan;sample=local;$('mode').onclick=switchView;for(let id of ['left','right','tilt','plus','minus','reset'])$(id).disabled=false
+ atlasMode=plan;sample=local;$('mode').onclick=()=>switchView();for(let id of ['left','right','tilt','plus','minus','reset'])$(id).disabled=false
  flat.hidden=!plan;$('city').hidden=plan
  for(let id of ['left','right','tilt','traffic','retry'])$(id).hidden=id==='retry'?!plan:plan
  document.querySelector('header p').textContent=local?'Санкт-Петербург　 /　 01:30':'13 ноября 2023　 /　 01:30';document.querySelector('h1').textContent=plan?'Петербург':local?'Обводный канал':'Санкт-Петербург'
@@ -1100,16 +1482,54 @@ $('authority').onclick=()=>{
  if(political)getGeo();else $('powerCard').hidden=true
 }
 $('metro').onclick=()=>{showMetro=!showMetro;$('visibility').checked=showMetro;placeMetro();placeCrests()}
+const TIMELINE=[
+ {id:'s01e01',code:'S01E01',title:'Встреча',date:'13 ноября 2023',unlocked:true},
+ {id:'s01e02',code:'S01E02',title:'Скоро',date:'',unlocked:false}
+]
+let activeEpisode=0,hintTimer=null
+function showTimelineHint(text){
+ const el=$('timelineHint');if(!el)return
+ el.textContent=text;el.hidden=false
+ clearTimeout(hintTimer);hintTimer=setTimeout(()=>el.hidden=true,3800)
+}
+function renderTimeline(){
+ const bar=$('timelineBar');if(!bar)return
+ bar.innerHTML=''
+ TIMELINE.forEach((ep,idx)=>{
+  const btn=document.createElement('button')
+  btn.type='button';btn.role='tab'
+  btn.className='epBtn'+(idx===activeEpisode?' active':'')+(ep.unlocked?'':' locked')
+  btn.setAttribute('aria-selected',idx===activeEpisode?'true':'false')
+  btn.textContent=ep.unlocked?(ep.code+' · '+ep.title):(ep.code+' · '+ep.title+' 🔒')
+  btn.onclick=e=>{
+   e.stopPropagation()
+   if(!ep.unlocked){showTimelineHint('Новые серии, локации и подробности будут открываться по ходу хроники.');return}
+   activeEpisode=idx;$('timelineHint').hidden=true;renderTimeline();if(!card11.hidden)list11()
+  }
+  bar.append(btn)
+ })
+}
+const belladonnaCardSVG=`<div class="belladonnaCrest" aria-label="Вывеска клуба Belladonna"><svg viewBox="0 0 360 104" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bBg" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#19254c"/><stop offset="100%" stop-color="#0a1120"/></radialGradient><filter id="bGlow"><feGaussianBlur stdDeviation="2.2" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="360" height="104" fill="url(#bBg)"/><rect x="5" y="5" width="350" height="94" rx="6" fill="none" stroke="#d8b276" stroke-opacity=".65"/><rect x="10" y="10" width="340" height="84" rx="4" fill="none" stroke="#5b73eb" stroke-opacity=".35"/><g stroke="#3e725e" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M32 94 Q38 56 58 18"/><path d="M44 94 Q41 68 30 44"/><path d="M328 94 Q322 56 302 18"/><path d="M316 94 Q319 68 330 44"/></g><g fill="#3c55eb" filter="url(#bGlow)"><circle cx="38" cy="76" r="6.5"/><circle cx="48" cy="64" r="7"/><circle cx="34" cy="52" r="6"/><circle cx="49" cy="44" r="7"/><circle cx="42" cy="31" r="5.5"/><circle cx="56" cy="24" r="6"/><circle cx="322" cy="76" r="6.5"/><circle cx="312" cy="64" r="7"/><circle cx="326" cy="52" r="6"/><circle cx="311" cy="44" r="7"/><circle cx="318" cy="31" r="5.5"/><circle cx="304" cy="24" r="6"/></g><g fill="#8da1ff"><circle cx="38" cy="76" r="2.2"/><circle cx="48" cy="64" r="2.4"/><circle cx="34" cy="52" r="2"/><circle cx="49" cy="44" r="2.4"/><circle cx="56" cy="24" r="2"/><circle cx="322" cy="76" r="2.2"/><circle cx="312" cy="64" r="2.4"/><circle cx="326" cy="52" r="2"/><circle cx="311" cy="44" r="2.4"/><circle cx="304" cy="24" r="2"/></g><text x="180" y="57" text-anchor="middle" fill="#f8d89c" font-family="Georgia,serif" font-size="27" letter-spacing="2.5" filter="url(#bGlow)">BELLADONNA</text><line x1="108" y1="74" x2="168" y2="74" stroke="#e8bc89" stroke-opacity=".55"/><line x1="192" y1="74" x2="252" y2="74" stroke="#e8bc89" stroke-opacity=".55"/><polygon points="180,70 184,74 180,78 176,74" fill="#778eff"/></svg></div>`
 const episodes=[
  ['factory','Красный Треугольник',geo([436,670]),[784,695],'Обводный канал','В глубине фабричного квартала за жилыми корпусами видна башня «Сигма Девелопмент».'],
  ['lana','Квартира Ланы',[30.292018,59.939929],[821,627],'','Лана объединила четыре квартиры в одну. Когда-то в одной из них жил Иван Андреевич Крылов.'],
  ['studio','Студия Жени',geo([594,710]),[792,701],'Красный Треугольник','Четырехэтажный дом у парка. Подъезд Жени — в средней секции, между двумя арками.'],
  ['vi','Квартира Ви',[30.426855,59.694531],[956,1088],'Пушкин','Ви живет в большой съемной квартире.'],
- ['belladonna','Белладона',[30.2418,59.92435],[750,654],'Севкабель Порт · условная отметка','Клуб занимает угол старого цеха. Если стоять лицом ко входу, слева будет парковка. Справа за общей кирпичной стеной — галерея, за ней — арт-маркет с фудкортом.']
+ ['belladonna','Белладона',[30.2418,59.92435],[750,654],'Севкабель Порт · Васильевский остров','Закрытый дорогой клуб Теодоры в угловом кирпичном корпусе у залива. Большие двойные двери под козырьком, вывеска с цветами белладонны, фейсконтроль на входе и просторная парковка слева.']
 ]
 let epVisible=true,epSelected=-1,local11=null,pending11=-1
 const card11=$('scene11'),marks11=$('places11')
-function head11(){card11.hidden=false;card11.innerHTML='<button style="float:right" aria-label="Закрыть" id="x11">×</button><small>S01E01 · ВСТРЕЧА</small>';$('x11').onclick=()=>card11.hidden=true}
+function head11(){
+ const ep=TIMELINE[activeEpisode]
+ card11.hidden=false
+ card11.innerHTML='<button style="float:right" aria-label="Закрыть" id="x11">×</button><small>ТАЙМЛАЙН · '+ep.code+' · '+ep.title.toUpperCase()+'</small><div class="epStrip">'+TIMELINE.map((t,idx)=>'<button type="button" data-ep="'+idx+'" class="'+(idx===activeEpisode?'active':'')+(t.unlocked?'':' locked')+'">'+t.code+(t.unlocked?'':' 🔒')+'</button>').join('')+'</div>'
+ $('x11').onclick=()=>card11.hidden=true
+ card11.querySelectorAll('.epStrip button').forEach(b=>b.onclick=()=>{
+  const idx=+b.dataset.ep
+  if(!TIMELINE[idx].unlocked){showTimelineHint('Новые серии и скрытые детали локаций появятся позже по ходу хроники.');return}
+  activeEpisode=idx;renderTimeline();list11()
+ })
+}
 function list11(){
  head11();card11.insertAdjacentHTML('beforeend','<h2>Локации</h2><label><input id="toggle11" type="checkbox"> Метки на карте</label><p></p>')
  $('toggle11').checked=epVisible;$('toggle11').onchange=e=>{epVisible=e.target.checked;put11()}
@@ -1118,7 +1538,8 @@ function list11(){
 $('ep11').onclick=()=>{hidePower();$('studio').hidden=$('subway').hidden=true;$('powerCard').hidden=true;list11()}
 function move11(i){
  let v=episodes[i]
- if(sample&&(i===2||i===0)){Object.assign(cam,{x:i===2?594:410,y:i===2?710:600,z:i===2?2.5:1});dirty=true;return}
+ if(sample&&sampleScene==='kt'&&(i===2||i===0)){Object.assign(cam,{x:i===2?594:410,y:i===2?710:600,z:i===2?2.5:1});dirty=true;return}
+ if(sample&&sampleScene==='belladonna'&&i===4){Object.assign(cam,{x:396,y:372,z:Math.min(1.5,innerHeight/Math.max(1.4,innerWidth/695)/410),angle:-.22,pitch:.74});dirty=true;return}
  if(sample)openFlat()
  if(atlasMode){atlasCam={x:v[3][0],y:v[3][1],z:2.3};drawPlan()}
  else if(loaded&&map)map.easeTo({center:v[2],zoom:i===0?15.6:17.65,pitch:44,bearing:-18,duration:950,offset:innerWidth>760?[-120,0]:[0,-innerHeight*.16]})
@@ -1126,9 +1547,14 @@ function move11(i){
 }
 function focus11(i){
  epSelected=i;epVisible=true;let v=episodes[i];move11(i);put11();head11()
- card11.insertAdjacentHTML('beforeend','<h2>'+v[1]+'</h2>'+(v[4]?'<b>'+v[4]+'</b>':'')+'<p>'+v[5]+'</p>'+(i===4?'<div class="floor"><span>P</span><span>Клуб</span><span>Галерея</span><span>Арт-маркет<br>и фудкорт</span></div><p style="font-size:11px">↑ Вход в клуб · схема без масштаба</p>':'')+'<button id="all11">Все места</button> '+([0,2].includes(i)?'<button class="gold" id="inside11">К зданию ↗</button>':''))
+ const actionBtn=[0,2].includes(i)?'<button class="gold" id="inside11">К зданию ↗</button>':i===4?'<button class="gold" id="inside11">К клубу ↗</button>':''
+ card11.insertAdjacentHTML('beforeend',(i===4?belladonnaCardSVG:'')+'<h2>'+v[1]+'</h2>'+(v[4]?'<b>'+v[4]+'</b>':'')+'<p>'+v[5]+'</p><button id="all11">Все места</button> '+actionBtn)
  $('all11').onclick=list11
- if($('inside11'))$('inside11').onclick=()=>{card11.hidden=true;enter();if(i===2){const send=()=>F.contentWindow.postMessage('studio11','*');F.onload=send;send()}}
+ if($('inside11'))$('inside11').onclick=()=>{
+  card11.hidden=true
+  if(i===4){openBelladonna();return}
+  enter();if(i===2){const send=()=>F.contentWindow.postMessage('studio11','*');F.onload=send;send()}
+ }
 }
 episodes.forEach((v,i)=>{let b=document.createElement('button');b.title=v[1];b.setAttribute('aria-label',v[1]);b.onclick=e=>{e.stopPropagation();focus11(i)};marks11.append(b)})
 function put11(){
@@ -1137,8 +1563,9 @@ function put11(){
  let compact=atlasMode?scalePlan()<2:!sample&&map&&map.getZoom()<13
  episodes.forEach(([id,name,ll,pt],i)=>{
  let b=marks11.children[i];b.hidden=true
- if(!loaded||i===0&&!atlasMode||sample&&i!==2)return
- let p=atlasMode?xy(pt):sample?local11:map.project(ll)
+ if(!loaded||i===0&&!atlasMode)return
+ if(sample&&(sampleScene==='kt'?i!==2:i!==4))return
+ let p=atlasMode?xy(pt):sample?(sampleScene==='belladonna'?localBelladonna:local11):map.project(ll)
  if(!p)return
  let x=p.x??p[0],y=p.y??p[1]
  if(x<0||x>innerWidth||y<0||y>innerHeight)return
@@ -1151,6 +1578,7 @@ function put11(){
  b.classList.toggle('mini',!!tiny);b.style.left=x+'px';b.style.top=y+'px';b.hidden=false
  })
 }
+renderTimeline()
 
 const smallGPU=matchMedia('(pointer:coarse)').matches||innerWidth<700
 const routes=()=>({type:'FeatureCollection',features:colors.slice(1).map((color,i)=>({type:'Feature',properties:{color},geometry:{type:'LineString',coordinates:stations.filter(p=>p[1]===i+1).map(p=>p.slice(2))}}))})

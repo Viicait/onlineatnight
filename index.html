@@ -209,6 +209,11 @@ function enter(){card11.hidden=true;hidePower(); $("subway").hidden=true; $("stu
 $('enter').onclick=enter
 $('back').onclick=()=>{panel.hidden=true;map?.resize()}
 new ResizeObserver(([e])=>document.body.style.setProperty('--bar',e.target.offsetHeight+'px')).observe(document.querySelector('nav'))
+const startOverview=!location.hash
+function cityOverview(){
+ const pixels=Math.min(innerWidth,innerHeight*1.85)
+ return {center:[30.222894,59.911593],bearing:14.48,pitch:48.78,zoom:Math.max(7,Math.log2(pixels*1394.38/2035*360/512))}
+}
 const home={center:[30.283,59.9049],zoom:15.35,pitch:52,bearing:-18}
 function boot(){
 if(failed)return
@@ -238,7 +243,7 @@ for(const [id,classes,w,,minz] of roadSpecs){
  layers.push(l)
 }
 layer('roofs','building','fill-extrusion',{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],6],0,'#49515a',12,'#576572',32,'#788893'],'fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0]})
-const kt=district(layers); map=new maplibregl.Map({container:'city',pixelRatio:Math.min(devicePixelRatio||1,smallGPU?1.35:2),...home,minZoom:7,maxZoom:19,maxPitch:70,attributionControl:false,style:{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{kt,spb:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers,light:{anchor:'map',position:[1.5,215,44],intensity:.52,color:'#ffebd4'}}})
+const kt=district(layers); map=new maplibregl.Map({container:'city',pixelRatio:Math.min(devicePixelRatio||1,smallGPU?1.35:2),...(startOverview?cityOverview():home),minZoom:7,maxZoom:19,maxPitch:70,attributionControl:false,style:{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{kt,spb:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers,light:{anchor:'map',position:[1.5,215,44],intensity:.52,color:'#ffebd4'}}})
 let pin=document.createElement('button');pin.id='pin';pin.innerHTML='<span>Красный Треугольник　↗</span>';pin.onclick=enter
 new maplibregl.Marker({element:pin}).setLngLat(geo([436,670])).addTo(map)
 map.on('move',placeCrests);map.on('resize',placeCrests);map.on('move',placeMetro);map.on('resize',placeMetro);map.on('load',()=>{if(!sample)lights()});map.on('idle',()=>{
@@ -256,7 +261,7 @@ for(let i=1;i<p.length;i++){len+=p[i].dist(p[i-1]);d.push(len)}
 if(len>65&&paths.length<160)paths.push({p,d,len,seed:Math.abs(Math.sin(p[0].x*23+p[0].y))})
 }}stitch();refresh()})
 $('plus').onclick=()=>map.zoomIn();$('minus').onclick=()=>map.zoomOut()
-$('reset').onclick=()=>map.flyTo(home)
+$('reset').onclick=()=>map.flyTo(startOverview?cityOverview():home)
 for(let [id,v] of [['left',-30],['right',30]])$(id).onclick=()=>map.rotateTo(map.getBearing()+v)
 $('tilt').onclick=()=>map.easeTo({pitch:map.getPitch()>15?0:52})
 map.on('pitchend',()=>$('tilt').textContent=map.getPitch()>15?'Вид сверху':'Наклонить')
@@ -1393,7 +1398,7 @@ function placeCrests(){
  let z=map.getZoom(),used=showMetro?metroGroups.map(g=>map.project([g.x,g.y])):[],w=innerWidth,h=innerHeight
  for(let d of districts.slice().sort((a,b)=>(b.owner===lord)-(a.owner===lord))){if(owners12.size&&!owners12.has(d.owner)){d.btn.hidden=true;continue}
  let q=map.project([d.x,d.y]),btn=d.btn;if(showMetro&&used.some(p=>Math.hypot(q.x-p.x,q.y-p.y)<30)){for(let i=0;i<16;i++){let x=q.x+40*Math.cos(i*.393),y=q.y+40*Math.sin(i*.393);if(!used.some(p=>Math.hypot(x-p.x,y-p.y)<35)){q={x,y};break}}}
- let small=z<10.65,major=[18,3,16,12,15,9,8].includes(d.i+1)
+ let small=z<Math.max(10.65,cityOverview().zoom+.25),major=[18,3,16,12,15,9,8].includes(d.i+1)
  btn.hidden=(small&&!major)||q.x<0||q.y<0||q.x>w||q.y>h||used.some(p=>Math.hypot(q.x-p.x,q.y-p.y)<35)
  if(btn.hidden)continue
  used.push(q);btn.style.left=q.x+'px';btn.style.top=q.y+'px';btn.style.transform='translate(-50%,-50%)'
@@ -1891,7 +1896,11 @@ for(let box of [drawer12,$('studio')]){
 document.addEventListener('pointerdown',e=>{if((!drawer12.hidden||!$('studio').hidden)&&!e.target.closest('#studio,#drawer,nav,#edit'))shut12()},true)
 symbols();$('tracks').checked=false;roads12=water12=false;apply()
 
-$('onCity').checked=false
+if(startOverview){
+ epVisible=showMetro=$('visibility').checked=false
+ political=seals12=edges12=true
+}
+$('onCity').checked=political
 highlight(-1);placeMetro()
 if(location.hash==='#kt')switchView();else startCity();destination()
 </script></html>

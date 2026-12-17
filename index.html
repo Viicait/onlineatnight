@@ -105,7 +105,7 @@ body.shot :is(header,aside,nav,#edit,#dots,#info,#pin,#powerCard,#crests,.crest,
 #weather12{margin:12px 0 6px}
 .noFactory #pin,.shot #drawer,#capture[hidden]{display:none!important}
 nav button[id$="12"]{font-size:14px;padding:12px 18px}
-#layers12:before{content:'â—‡  '}#find12:before{content:'âš²  ';display:inline-block;transform:rotate(-40deg);margin-right:5px}#view12:before{content:'â—Ž  '}
+nav button[id$="12"] svg{vertical-align:middle;margin-right:6px;pointer-events:none}
 @media(max-width:720px),(max-height:520px){
 #drawer,#studio{left:2vw;bottom:0;width:96vw;max-height:76dvh;padding:10px 17px calc(17px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
 #drawer:before,#studio:before{content:'';display:block;margin:0 auto 10px;width:40px;height:4px;background:#607280;border-radius:4px}
@@ -188,7 +188,7 @@ nav button[id$="12"]{flex:1;padding:12px 6px;font-size:13px}
 </div>
 <div id="powerPins" hidden></div>
 <div id="powerCard" hidden><button id="dismissPower">×</button><div id="powerText"></div></div>
-<nav><div hidden><button id=ep11>Локации</button><button id=authority>Власть</button><button id=metro>Ⓜ　Метро</button><button id=barons>Бароны</button><button id=searchM>Станции</button><button id=retry hidden>Загрузить 3D</button><button id=mode>Схема района</button><button class=gold id=enter>Красный Треугольник　↗</button><button id=tilt>Вид сверху</button><button id=rain class=on>Дождь</button><button id=traffic class=on>Машины</button></div><button id="layers12">Слои</button><button id="find12">Поиск</button><button id="view12">Вид</button></nav><section id="drawer" hidden></section>
+<nav><div hidden><button id=ep11>Локации</button><button id=authority>Власть</button><button id=metro>Ⓜ　Метро</button><button id=barons>Бароны</button><button id=searchM>Станции</button><button id=retry hidden>Загрузить 3D</button><button id=mode>Схема района</button><button class=gold id=enter>Красный Треугольник　↗</button><button id=tilt>Вид сверху</button><button id=rain class=on>Дождь</button><button id=traffic class=on>Машины</button></div><button id="layers12"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Слои</button><button id="find12"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Поиск</button><button id="view12"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3"/></svg>Вид</button></nav><section id="drawer" hidden></section>
 <footer>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://openfreemap.org/">OpenFreeMap</a></footer>
 <button id=edit>☷　Атмосфера</button>
 <section id=studio hidden aria-label="Атмосфера">

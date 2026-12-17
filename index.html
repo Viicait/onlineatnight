@@ -190,8 +190,9 @@ layer('streams','waterway','line',line('#0a1c2b',3))
 const roads=['motorway','trunk','primary','secondary','tertiary','minor','service']
 const has=a=>['in',['get','class'],['literal',a]]
 for(const [id,classes,w] of [['rail',['rail','transit'],2],['lane',roads.slice(5),5],['avenue',roads.slice(0,5),12]]){
-layer(id+'rim','transportation','line',line(id==='avenue'?'#625c55':'#48515a',w+2),has(classes))
-layer(id,'transportation','line',line('#17222c',w),has(classes))}
+const roadFilter=['all',has(classes),['!=',['get','brunnel'],'tunnel']]
+layer(id+'rim','transportation','line',line(id==='avenue'?'#625c55':'#48515a',w+2),roadFilter)
+layer(id,'transportation','line',line('#17222c',w),roadFilter)}
 layer('roofs','building','fill-extrusion',{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],6],0,'#49515a',12,'#576572',32,'#788893'],'fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0]})
 const kt=district(layers); map=new maplibregl.Map({container:'city',pixelRatio:Math.min(devicePixelRatio||1,smallGPU?1.35:2),...home,minZoom:7,maxZoom:19,maxPitch:70,attributionControl:false,style:{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{kt,spb:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers,light:{anchor:'map',position:[1.5,215,44],intensity:.52,color:'#ffebd4'}}})
 let pin=document.createElement('button');pin.id='pin';pin.innerHTML='<span>Красный Треугольник　↗</span>';pin.onclick=enter
@@ -202,10 +203,10 @@ if(!loaded&&!map.querySourceFeatures('spb',{sourceLayer:'building'}).length&&!ma
 loaded=true;if(pending11>=0){let dest11=pending11;pending11=-1;move11(dest11)}busy=false;$('mode').textContent='Схема района';$('mode').onclick=switchView;for(let id of ['left','right','tilt','plus','minus','reset'])$(id).disabled=false;clearTimeout(timer);failed=false;placeMetro();placeCrests();$('msg').textContent='Модель хроники';$('back').textContent='← Петербург'
 $('info').textContent='Петербург · Красный Треугольник　'+(innerWidth<600?'Два пальца для масштаба и поворота':'Колесо меняет масштаб · Правая кнопка вращает и наклоняет карту')
 paths=[]
-for(let f of map.queryRenderedFeatures({layers:['junctions','kt-street','kt-lane','avenue','lane']})){
+for(let f of map.queryRenderedFeatures({layers:['junctions','club-junc','kt-street','kt-lane','kt-clublane','avenue','lane']})){
 let g=f.geometry
 for(let pts of g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[]){
-if(f.source==='spb'&&pts.some(p=>!outsideDistrict(p)))continue
+if(f.source==='spb'&&(pts.some(p=>!outsideDistrict(p))||pts.some(p=>!outsideClub(p))))continue
 let p=pts.map(v=>map.project(v)),len=0,d=[0]
 for(let i=1;i<p.length;i++){len+=p[i].dist(p[i-1]);d.push(len)}
 if(len>65&&paths.length<160)paths.push({p,d,len,seed:Math.abs(Math.sin(p[0].x*23+p[0].y))})
@@ -238,7 +239,7 @@ function apply(){
  $('note').textContent='Сохранить выбор для следующего открытия можно в этом браузере.'
  dirty=true
  if(ready&&!sample){
- for(let id of ['lane','avenue','kt-street','kt-lane','junctions'])map.setPaintProperty(id,'line-color',cfg[7])
+ for(let id of ['lane','avenue','kt-street','kt-lane','kt-clublane','junctions','club-junc','club-seam'])if(map.getLayer(id))map.setPaintProperty(id,'line-color',cfg[7])
  map.setPaintProperty('lit','fill-extrusion-opacity',cfg[1]/100)
  map.setPaintProperty('halo','circle-opacity',cfg[2]/170)
  map.setPaintProperty('bulb','circle-opacity',cfg[2]/100)
@@ -290,6 +291,8 @@ function refresh(){
  let i=d.findIndex(v=>v>t),q=p[i-1],u=p[i],f=(t-d[i-1])/(d[i]-d[i-1]),x=q.x+(u.x-q.x)*f,y=q.y+(u.y-q.y)*f
  if(x<0||x>innerWidth||y<0||y>innerHeight)continue
  let key=Math.round(x/15)+','+Math.round(y/15);if(seen.has(key))continue;seen.add(key)
+ if(!map.queryRenderedFeatures([[x-4,y-4],[x+4,y+4]],{layers:['lane','avenue','kt-street','kt-lane','kt-clublane','club-junc','junctions']}).length)continue
+ if(map.queryRenderedFeatures([x,y],{layers:['water']}).length&&!map.queryRenderedFeatures([x,y],{layers:['avenue','lane']}).some(f=>f.properties.brunnel==='bridge'))continue
  lam.push({type:'Feature',properties:{},geometry:{type:'Point',coordinates:map.unproject([x,y]).toArray()}})}
  if(map.getZoom()>14.7&&map.getPitch()>8){
  let features=map.queryRenderedFeatures({layers:['kt-houses','roofs']});let cap=smallGPU?1800:3800,limit=cap
@@ -349,24 +352,41 @@ function district(layers){
   return [clubCenter[0]+mx/55800,clubCenter[1]+my/111300]
  }
  const closedClub=r=>[...r,r[0]].map(geoClub)
- // Covers the club lot and masks stray dead-end OSM service road stubs on both sides (stopping just north of Kozhevennaya Liniya)
- const clubEdge=[[-25,195],[738,195],[738,518],[-25,518]]
+ // Tight property pad stopping cleanly before Kozhevennaya Liniya (no overlap onto the street)
+ const clubEdge=[[58,195],[684,195],[684,480],[58,480]]
  const clubArea={type:'Polygon',coordinates:[closedClub(clubEdge)]}
- // Slightly wider mask toward the waterfront to also hide stray OSM port structures with windows near the water
+ // Mask stray OSM port buildings near the water
  const clubMask={type:'Polygon',coordinates:[closedClub([[5,55],[745,55],[745,478],[5,478]])]}
+ // Mask dead-end OSM service road stubs on the Sevkabel & neighboring waterfront (keeps Kozhevennaya Liniya intact!)
+ const sevkabelRoadMask={type:'Polygon',coordinates:[closedClub([[-95,40],[1120,40],[1120,492],[-95,492]])]}
+ // Extra mask strictly covering the dead-end stub left of parking lot up to Kozhevennaya Liniya curb
+ const leftStubMask={type:'Polygon',coordinates:[closedClub([[-90,460],[160,460],[160,545],[-90,545]])]}
+ // Extra mask strictly covering the top-right pier U-turn & parallel dead-end roads into the water (north of courtyard)
+ const pierStubMask={type:'Polygon',coordinates:[closedClub([[700,-180],[1260,-180],[1260,315],[700,315]])]}
+ clubGeo={geoClub,clubArea,clubCenter,sevkabelRoadMask,leftStubMask,pierStubMask}
+ // Filter stray dead-end OSM service/pier roads at the vector layer level so neither lines nor phantom streetlights appear
+ for(const lyr of layers){
+  if(lyr.id==='lane'||lyr.id==='lanerim'){
+   lyr.filter=['all',lyr.filter,
+    ['any',['!=',['get','class'],'service'],['>',['distance',sevkabelRoadMask],0]],
+    ['any',['!=',['get','class'],'service'],['>',['distance',leftStubMask],0]],
+    ['>',['distance',pierStubMask],0]
+   ]
+  }
+ }
  feature('Polygon',clubArea.coordinates,'base')
  feature('Polygon',[closedClub(belladonnaData.lawnPoly)],'park')
  feature('Polygon',[closedClub(belladonnaData.parkingPoly)],'parking')
  feature('Polygon',[closedClub(belladonnaData.plazaPoly)],'court')
  feature('Polygon',[closedClub([[392,394],[412,394],[412,448],[392,448]])],'carpet')
  for(let line of belladonnaData.stripes)feature('LineString',line.map(geoClub),'stripe')
- // Connect drop-off bay and parking entrance all the way into Kozhevennaya Liniya (y=556) with zero floating ends
+ // Clean internal parking loop and drop-off bay stopping cleanly at y=466; stitch() snaps them seamlessly onto Kozhevennaya Liniya
  const cityClubLanes=[
-  [[316,556],[344,456],[460,456],[488,556]],
-  [[272,556],[272,264],[124,264],[124,452],[272,452]],
+  [[344,468],[356,452],[448,452],[460,468]],
+  [[272,468],[272,264],[124,264],[124,452],[272,452]],
   [[198,452],[198,264]],
  ]
- for(let line of cityClubLanes)feature('LineString',line.map(geoClub),'lane')
+ for(let line of cityClubLanes)feature('LineString',line.map(geoClub),'clublane')
  for(let line of belladonnaData.walks)feature('LineString',line.map(geoClub),'walk')
  for(let p of belladonnaData.trees)feature('Point',geoClub(p),'tree')
  const clubRect=(x,y,w,d)=>[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]]
@@ -416,6 +436,11 @@ function district(layers){
  for(let rim of [true,false]){
  let width=size+(rim?1.8:0)
  put(id+(rim?'-rim':''),id,'line',{'line-color':rim?'#505b60':id==='walk'?'#6a716f':cfg[7],'line-width':['interpolate',['exponential',2],['zoom'],10,width/32,16,width*2,20,width*32]})}}
+ // Belladonna driveways match real OSM street scale (4.6px asphalt, 6.6px rim at z16 vs Kozhevennaya Liniya's 5px/7px)
+ for(let rim of [true,false]){
+ let w=rim?6.6:4.6
+ put('clublane'+(rim?'-rim':''),'clublane','line',{'line-color':rim?'#48515a':cfg[7],'line-width':['interpolate',['exponential',2],['zoom'],12,w/16,16,w,20,w*16]})
+ }
  put('court','court','fill',{'fill-color':'#606b75'})
  put('carpet','carpet','fill',{'fill-color':'#68283c'})
  put('clubglow','clubglow','circle',{'circle-color':'#5b74ff','circle-blur':1,'circle-opacity':.45,'circle-radius':['interpolate',['linear'],['zoom'],13,6,17,34,19,64],'circle-pitch-alignment':'map'})
@@ -435,10 +460,16 @@ function switchView(sceneName){
 }
 function openBelladonna(){card11.hidden=true;hidePower();$('subway').hidden=true;$('studio').hidden=true;switchView('belladonna')}
 $('mode').onclick=()=>switchView()
-function outsideDistrict(p){
- let yes=false,r=area.coordinates[0]
+let clubGeo=null
+function pointInPoly(p,r){
+ let yes=false
  for(let i=1;i<r.length;i++){let [x,y]=r[i-1],[u,v]=r[i];if((y>p[1])!==(v>p[1])&&p[0]<(u-x)*(p[1]-y)/(v-y)+x)yes=!yes}
- return !yes
+ return yes
+}
+function outsideDistrict(p){return !pointInPoly(p,area.coordinates[0])}
+function outsideClub(p){
+ if(!clubGeo)return true
+ return !pointInPoly(p,clubGeo.clubArea.coordinates[0])&&!pointInPoly(p,clubGeo.pierStubMask.coordinates[0])
 }
 function makeDepthView(base,build,onFail){
  const canvas=document.createElement('canvas')
@@ -1013,37 +1044,80 @@ function paintSample(){
 let lastJunctions=''
 function connectCity(){
  map.addSource('links',{type:'geojson',data:{type:'FeatureCollection',features:[]}})
- for(let [id,w,col] of [['junctions-rim',10,'#505b60'],['junctions',8,cfg[7]]])map.addLayer({id,source:'links',type:'line',layout:{'line-cap':'round'},paint:{'line-color':col,'line-width':['interpolate',['exponential',2],['zoom'],10,w/32,16,w*2,20,w*32]}},'kt-street')
+ // Krasny Treugolnik junctions
+ for(let [id,w,col] of [['junctions-rim',10,'#505b60'],['junctions',8,cfg[7]]]){
+  map.addLayer({id,source:'links',type:'line',filter:['==',['get','kind'],'kt'],layout:{'line-cap':'round'},paint:{'line-color':col,'line-width':['interpolate',['exponential',2],['zoom'],10,w/32,16,w*2,20,w*32]}},'kt-street')
+ }
+ // Belladonna T-junctions snapped onto Kozhevennaya Liniya: rim BEFORE kt-clublane asphalt, asphalt+seam AFTER kt-clublane!
+ map.addLayer({id:'club-junc-rim',source:'links',type:'line',filter:['==',['get','kind'],'club'],layout:{'line-cap':'butt','line-join':'round'},paint:{'line-color':'#48515a','line-width':['interpolate',['exponential',2],['zoom'],12,6.6/16,16,6.6,20,6.6*16]}},'kt-clublane')
+ map.addLayer({id:'club-junc',source:'links',type:'line',filter:['==',['get','kind'],'club'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':cfg[7],'line-width':['interpolate',['exponential',2],['zoom'],12,4.6/16,16,4.6,20,4.6*16]}},'kt-court')
+ map.addLayer({id:'club-seam',source:'links',type:'line',filter:['==',['get','kind'],'seam'],layout:{'line-cap':'butt','line-join':'round'},paint:{'line-color':cfg[7],'line-width':['interpolate',['exponential',2],['zoom'],12,5/16,16,5,20,5*16]}},'kt-court')
 }
 function stitch(){
- if(map.getZoom()<13||!map.getBounds().contains(home.center)&&!map.getBounds().contains(geo([625,980])))return
- const segs=[],features=[]
+ if(map.getZoom()<13)return
+ const bounds=map.getBounds()
+ const nearKT=bounds.contains(home.center)||bounds.contains(geo([625,980]))
+ const nearClub=clubGeo&&(bounds.contains(clubGeo.clubCenter)||bounds.contains(clubGeo.geoClub([402,456])))
+ if(!nearKT&&!nearClub)return
+ const ktSegs=[],clubSegs=[],features=[]
  for(let f of map.querySourceFeatures('spb',{sourceLayer:'transportation'})){
- if(!['trunk','primary','secondary','tertiary','minor'].includes(f.properties.class)||f.properties.brunnel==='tunnel')continue
- let g=f.geometry
- for(let line of g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[]){
- for(let i=1;i<line.length;i++){
- let a=line[i-1],b=line[i];if(Math.abs(a[0]-30.283)>.023||Math.abs(a[1]-59.905)>.014)continue
- segs.push([a,b])
- }}}
- if(!segs.length)return
- // Join perimeter intersections only to actual nearby street segments outside the site.
- for(let [x,y,ux,uy] of [[84,186,0,1],[84,254,0,1],[86,952,0,1],[86,952,-1,0],[371,343,1,1],[510,550,1,1],[654,754,1,1],[777,920,1,0],[672,978,-1,-1],[616,1010,-1,0],[296,901,-1,-1]]){
- let p=geo([x,y]),best=65,q
- for(let [a,b] of segs){
- let u=(a[0]-p[0])*55940,v=(a[1]-p[1])*111400,dx=(b[0]-a[0])*55940,dy=(b[1]-a[1])*111400
- let t=Math.max(0,Math.min(1,-(u*dx+v*dy)/(dx*dx+dy*dy||1))),X=u+dx*t,Y=v+dy*t,len=Math.hypot(X,Y)
- if(len>=best||(len>6&&(ux*X+uy*Y)<.38*len))continue
- let test=[p[0]+X/55940,p[1]+Y/111400]
- if(!outsideDistrict(test)||!outsideDistrict([(p[0]+test[0])/2,(p[1]+test[1])/2]))continue
- best=len;q=test
+  if(!['trunk','primary','secondary','tertiary','minor'].includes(f.properties.class)||f.properties.brunnel==='tunnel')continue
+  let g=f.geometry
+  for(let line of g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[]){
+   for(let i=1;i<line.length;i++){
+    let a=line[i-1],b=line[i]
+    if(nearKT&&Math.abs(a[0]-30.283)<=.023&&Math.abs(a[1]-59.905)<=.014)ktSegs.push([a,b])
+    if(nearClub&&Math.abs(a[0]-30.2412)<=.006&&Math.abs(a[1]-59.9243)<=.004)clubSegs.push([a,b])
+   }
+  }
  }
- if(!q||best<4)continue
- let blocked=false
- for(let t=0.15;t<1;t+=.1){
- const pp=map.project(p.map((n,i)=>n+t*(q[i]-n)))
- if(map.queryRenderedFeatures(pp,{layers:['water','roofs']}).length){blocked=true;break}}
- if(!blocked)features.push({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[p,q]}})
+ // 1. Krasny Treugolnik perimeter stitches
+ if(nearKT&&ktSegs.length){
+  for(let [x,y,ux,uy] of [[84,186,0,1],[84,254,0,1],[86,952,0,1],[86,952,-1,0],[371,343,1,1],[510,550,1,1],[654,754,1,1],[777,920,1,0],[672,978,-1,-1],[616,1010,-1,0],[296,901,-1,-1]]){
+   let p=geo([x,y]),best=65,q
+   for(let [a,b] of ktSegs){
+    let u=(a[0]-p[0])*55940,v=(a[1]-p[1])*111400,dx=(b[0]-a[0])*55940,dy=(b[1]-a[1])*111400
+    let t=Math.max(0,Math.min(1,-(u*dx+v*dy)/(dx*dx+dy*dy||1))),X=u+dx*t,Y=v+dy*t,len=Math.hypot(X,Y)
+    if(len>=best||(len>6&&(ux*X+uy*Y)<.38*len))continue
+    let test=[p[0]+X/55940,p[1]+Y/111400]
+    if(!outsideDistrict(test)||!outsideDistrict([(p[0]+test[0])/2,(p[1]+test[1])/2]))continue
+    best=len;q=test
+   }
+   if(!q||best<4)continue
+   let blocked=false
+   for(let t=0.15;t<1;t+=.1){
+    const pp=map.project(p.map((n,i)=>n+t*(q[i]-n)))
+    if(map.queryRenderedFeatures(pp,{layers:['water','roofs']}).length){blocked=true;break}
+   }
+   if(!blocked)features.push({type:'Feature',properties:{kind:'kt'},geometry:{type:'LineString',coordinates:[p,q]}})
+  }
+ }
+ // 2. Belladonna exact T-junction stitches onto Kozhevennaya Liniya (zero overshoot, zero overlapping rims!)
+ if(nearClub&&clubSegs.length){
+  const matchedSegs=new Set()
+  for(let [x,y] of [[272,468],[344,468],[460,468]]){
+   const p=clubGeo.geoClub([x,y])
+   const dir=clubGeo.geoClub([x,y+20])
+   const du=(dir[0]-p[0])*55940,dv=(dir[1]-p[1])*111400,dLen=Math.hypot(du,dv)||1
+   const ux=du/dLen,uy=dv/dLen
+   let best=75,q=null,hitSeg=null
+   for(let seg of clubSegs){
+    let [a,b]=seg
+    let u=(a[0]-p[0])*55940,v=(a[1]-p[1])*111400,dx=(b[0]-a[0])*55940,dy=(b[1]-a[1])*111400
+    let t=Math.max(0,Math.min(1,-(u*dx+v*dy)/(dx*dx+dy*dy||1))),X=u+dx*t,Y=v+dy*t,len=Math.hypot(X,Y)
+    if(len>=best||(len>3&&(ux*X+uy*Y)<.25*len))continue
+    let test=[p[0]+X/55940,p[1]+Y/111400]
+    if(!outsideClub(test))continue
+    best=len;q=test;hitSeg=seg
+   }
+   if(!q||best<2)continue
+   features.push({type:'Feature',properties:{kind:'club'},geometry:{type:'LineString',coordinates:[p,q]}})
+   if(hitSeg)matchedSegs.add(hitSeg)
+  }
+  // Overlay pure asphalt seam along the exact matched Kozhevennaya Liniya segments so driveway curbs merge cleanly into the street!
+  for(let seg of matchedSegs){
+   features.push({type:'Feature',properties:{kind:'seam'},geometry:{type:'LineString',coordinates:seg}})
+  }
  }
  const sig=JSON.stringify(features)
  if(lastJunctions===sig)return

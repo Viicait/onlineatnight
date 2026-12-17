@@ -349,8 +349,8 @@ function district(layers){
   return [clubCenter[0]+mx/55800,clubCenter[1]+my/111300]
  }
  const closedClub=r=>[...r,r[0]].map(geoClub)
- // Covers the club lot and masks stray dead-end OSM service road stubs on both sides
- const clubEdge=[[32,195],[738,195],[738,468],[32,468]]
+ // Covers the club lot and masks stray dead-end OSM service road stubs on both sides (stopping just north of Kozhevennaya Liniya)
+ const clubEdge=[[-25,195],[738,195],[738,518],[-25,518]]
  const clubArea={type:'Polygon',coordinates:[closedClub(clubEdge)]}
  // Slightly wider mask toward the waterfront to also hide stray OSM port structures with windows near the water
  const clubMask={type:'Polygon',coordinates:[closedClub([[5,55],[745,55],[745,478],[5,478]])]}
@@ -360,7 +360,13 @@ function district(layers){
  feature('Polygon',[closedClub(belladonnaData.plazaPoly)],'court')
  feature('Polygon',[closedClub([[392,394],[412,394],[412,448],[392,448]])],'carpet')
  for(let line of belladonnaData.stripes)feature('LineString',line.map(geoClub),'stripe')
- for(let line of belladonnaData.lanes)feature('LineString',line.map(geoClub),'lane')
+ // Connect drop-off bay and parking entrance all the way into Kozhevennaya Liniya (y=556) with zero floating ends
+ const cityClubLanes=[
+  [[316,556],[344,456],[460,456],[488,556]],
+  [[272,556],[272,264],[124,264],[124,452],[272,452]],
+  [[198,452],[198,264]],
+ ]
+ for(let line of cityClubLanes)feature('LineString',line.map(geoClub),'lane')
  for(let line of belladonnaData.walks)feature('LineString',line.map(geoClub),'walk')
  for(let p of belladonnaData.trees)feature('Point',geoClub(p),'tree')
  const clubRect=(x,y,w,d)=>[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]]

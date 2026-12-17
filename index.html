@@ -1358,8 +1358,6 @@ for(let d of districts){
  d.shape.onclick=seal.onclick=()=>{highlight(d.owner,d.name);$('onCity').checked=true;setPolitical(true);syncCity();getGeo()}
  let btn=d.btn=document.createElement('button');btn.className='pSeal';btn.style.setProperty('--baron',b[2]);btn.title=d.name+' · '+titleLord(d.owner)
  btn.innerHTML='<i data-crest="'+d.owner+'" style="position:absolute;inset:0;display:grid;place-items:center">'+emblem(d.owner)+'</i><span>'+d.name+'</span>'
- btn.onpointerenter=e=>{if(e.pointerType==='mouse')previewLand(d)}
- btn.onpointerleave=()=>previewLand(null)
  btn.onclick=()=>pickLand(d)
  $('powerPins').append(btn)
 }
@@ -1369,21 +1367,8 @@ for(let [k,owners] of miniEdges){
  let edge=svg($('land'),'polyline',{points:k,fill:'none','stroke-width':inner?1.6:3.4,'stroke-linecap':'round','pointer-events':'none'})
  segments.push({edge,owners,inner})
 }
-let hoverLand=null,closedLand=null,shownLand=null
-function previewLand(d){
- if(lord>=0||!drawer12.hidden||!$('studio').hidden)return
- if(d&&(d.owner!==0||owners12.size&&!owners12.has(0)))d=null
- if(closedLand&&closedLand===d)return
- closedLand=null
- if(hoverLand===d)return
- hoverLand=d
- if(d)powerInfo(d);else $('powerCard').hidden=true
-}
 function powerInfo(d){
- shownLand=d
- closedLand=null
  $('ekPortrait').hidden=d.owner!==0
- if(lord>=0)hoverLand=null
  let i=d.owner
  $('powerCard').hidden=false
  $('powerText').innerHTML='<b style="color:'+barons[i][2]+'">'+barons[i][0]+'</b>'+barons[i][1]+' · '+d.name+' район<p>'+ownership(i)+'</p>'
@@ -1449,14 +1434,6 @@ function installGeo(fc){
  map.on('click',e=>{
   if(political||edges12)pickLand(findLand(fc,e.lngLat.lng,e.lngLat.lat))
  })
- map.on('mousemove','powerFill',e=>{
- if(political&&matchMedia('(hover:hover)').matches&&!map.isMoving()){
- const f=e.features?.find(f=>+f.properties.owner===0)
- previewLand(f?findLand(fc,e.lngLat.lng,e.lngLat.lat):null)
- }
- })
- map.on('mouseleave','powerFill',()=>previewLand(null))
- map.on('movestart',()=>previewLand(null))
  geoReady=true;syncCity();powerMessage()
 }
 function containsRing(x,y,ring){
@@ -1468,7 +1445,6 @@ function containsRing(x,y,ring){
  return hit
 }
 function pickLand(d){
- closedLand=null
  if(!(political||edges12||seals12)||d&&owners12.size&&!owners12.has(d.owner))return
  if(!d){$('powerCard').hidden=true;highlight(-1);return}
  highlight(d.owner,d.name);powerInfo(d)
@@ -1522,7 +1498,7 @@ $('barons').onclick=()=>{
 $('allLords').onclick=()=>highlight(-1)
 $('opacity').oninput=$('bordersOnly').onchange=()=>highlight(lord)
 $('powerClose').onclick=hidePower
-$('dismissPower').onclick=e=>{e.stopPropagation();closedLand=shownLand;hoverLand=null;$('powerCard').hidden=true;highlight(-1)}
+$('dismissPower').onclick=e=>{e.stopPropagation();$('powerCard').hidden=true;highlight(-1)}
 $('onCity').onchange=()=>{setPolitical($('onCity').checked);syncCity();if(political)getGeo();if(!political)$('powerCard').hidden=true}
 $('toCity').onclick=()=>{
  hidePower();if(sample)openFlat()
@@ -1811,7 +1787,6 @@ function names12(){
  for(let n of [12,13,14,15])if(map.getLayer('names'+n))map.setLayoutProperty('names'+n,'visibility',(n===15?roads12:water12)?'visible':'none')
 }
 function refresh12(){
- previewLand(null)
  if(political||edges12)getGeo()
  $('visibility').checked=showMetro
  $('onCity').checked=political
@@ -1830,7 +1805,6 @@ function group12(parent,tag,name=''){
  let el=document.createElement(tag);el.textContent=name;parent.append(el);return el
 }
 function open12(id){
- previewLand(null)
  shut12();page12=id;hidePower();$('powerCard').hidden=card11.hidden=$('subway').hidden=true
  $(id).classList.add('on')
  if(id==='edit'){$('studio').hidden=false;return}

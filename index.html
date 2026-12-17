@@ -142,6 +142,7 @@ function enter(){hidePower(); $("subway").hidden=true; $("studio").hidden=true;p
 $('enter').onclick=enter
 $('back').onclick=()=>{panel.hidden=true;map?.resize()}
 new ResizeObserver(([e])=>document.body.style.setProperty('--bar',e.target.offsetHeight+'px')).observe(document.querySelector('nav'))
+const home={center:[30.283,59.9049],zoom:15.35,pitch:52,bearing:-18}
 function boot(){
 if(failed)return
 let layers=[{id:'sky',type:'background',paint:{'background-color':'#26333d'}}]
